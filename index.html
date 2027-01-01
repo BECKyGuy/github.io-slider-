@@ -27,7 +27,7 @@ input#nm,input#un{font:inherit;font-size:18px;padding:11px;border-radius:12px;bo
 <div id="toast" role="status"><img src="slider-icon.png" alt=""><div><b>Slider<i>now</i></b><span></span></div></div><div id="hud"><span><button id="lo" type="button" style="display:none;padding:4px 8px;margin:-4px 6px -4px -6px;font-size:12px">↩ Login</button><span id="sc"></span></span><span><span id="co"></span> <button id="pz" style="display:none;padding:4px 12px;margin:-4px 0 -4px 6px" aria-label="Pause">⏸</button></span></div>
 <div id="wrap"><canvas id="cv"></canvas><div id="menu"></div></div>
 <input id="sl" type="range" min="0" max="1000" value="500" aria-label="Move ball">
-<div id="ver">Update 37</div>
+<div id="ver">Update 38</div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" crossorigin="anonymous"></script>
@@ -78,7 +78,7 @@ function extra(){let h=S.ultra?`<p>👑 Ultra money x${1+S.ultra}</p>`:"";
 function shopHTML(){const b=S.shop.b;return `<h2>🛒 Shop ${mins(S.shop.until)}</h2><p>🪙 ${S.coins}</p>`+Object.entries(ITEMS).map(([k,v])=>row(`${v[0]}<br><small>${v[1]} · ${b[k]||0}/2 bought</small>`,`<button data-a="buy:${k}" ${b[k]>=2||S.coins<1000?"disabled":""}>1000 🪙</button>`)).join("")+`<button data-a="home">More money</button>`+(Object.values(b).some(n=>n)?`<button data-a="leave">Leave</button>`:"")}
 const ultraHTML=()=>`<h1>👑 ULTRA REBIRTH</h1><p>Money x${2+S.ultra} forever.<br>Speed and coins reset. You start with the Gold skin.<br>Potions are kept.</p><button data-a="ultra">Ultra rebirth</button>`;
 let msg="";
-const CODES={"unblocknow":["🔎 Google button added to your Home Screen",()=>{S.gg=true}],"b-is-best":["White ball unlocked!",()=>{if(!S.own.includes(5))S.own.push(5)}],"b-3000":["+3000 coins!",()=>{S.coins+=3000}]};
+const CODES={"b-is-best":["White ball unlocked!",()=>{if(!S.own.includes(5))S.own.push(5)}],"b-3000":["+3000 coins!",()=>{S.coins+=3000}]};
 let forgot=false;
 let vs=null,codes={},invite=null,unsubIn=null,unsubM=null,board=null,vmsg="",mine=true;
 const clean=t=>String(t??"").replace(/[<>&"]/g,""),low=t=>String(t).trim().toLowerCase().replace(/\//g,"");
@@ -88,9 +88,9 @@ const show=h=>{pop.innerHTML=`<div style="background:var(--bg);border:2px solid 
 const hide=()=>{pop.style.display="none";pop.innerHTML=""};
 let toastT=0,hadOn=[];
 const toast=(t,ms=4000)=>{const e=$("toast");e.querySelector("span").textContent=t;e.style.display="none";void e.offsetWidth;e.style.display="flex";clearTimeout(toastT);toastT=setTimeout(()=>e.style.display="none",ms)};
-function news(){let seen;try{seen=localStorage.getItem("slider-seen")}catch(e){}if(seen!=="37")show(`<h2>✨ What's new in Update 37</h2>${NEWS.slice(0,5).map(n=>`<p>${n}</p>`).join("")}<button data-p="ok">Got it</button>`)}
+function news(){let seen;try{seen=localStorage.getItem("slider-seen")}catch(e){}if(seen!=="38")show(`<h2>✨ What's new in Update 38</h2>${NEWS.slice(0,5).map(n=>`<p>${n}</p>`).join("")}<button data-p="ok">Got it</button>`)}
 pop.onclick=async e=>{const p=e.target.dataset.p;if(!p)return;hide();
- if(p=="ok"){try{localStorage.setItem("slider-seen","37")}catch(x){}}
+ if(p=="ok"){try{localStorage.setItem("slider-seen","38")}catch(x){}}
  if(p=="no"&&invite){db.collection("matches").doc(invite).update({status:"no"}).catch(()=>{});delete codes[invite];invite=null}};
 const post=()=>{if(db&&S.uid&&S.best[0])db.collection("scores").doc(S.uid).set({name:S.user,lines:S.best[0]},{merge:true}).catch(()=>{})};
 async function claim(){const d=db.collection("names").doc(low(S.user));const n=await d.get();if(!n.exists){await d.set({uid:S.uid});mine=true}else mine=n.data().uid===S.uid}
@@ -170,7 +170,7 @@ const tile=(a,i,t,dot)=>`<button data-a="${a}" style="margin:0;padding:12px 4px;
 const hub=(t,h,to="home")=>`<h2>${t}</h2>${h}<p><button data-a="${to}">Back</button></p>`;
 const big=(a,t,dis)=>`<p><button data-a="${a}" style="width:80%" ${dis?"disabled":""}>${t}</button></p>`;
 function homeHTML(){return `<img src="slider-icon.png?v=25" alt="" style="width:64px"><h1 style="margin:4px">Slider</h1><p style="margin:6px">${score?`Level ${lv(score)} · ${score} lines, +${earned} 🪙`:"Slide to the holes. Don’t get pushed off the top!"}</p><button data-a="play" style="width:90%;font-size:22px">${S.cur?"▶ Continue level "+lv(S.cur.score):"▶ Play"}</button>${S.gift!==today()?`<br><button data-a="gift">🎁 Free daily gift</button>`:""}<br><button data-a="arcade">🕹️ More games</button>${chatOn&&!S.guest?` <button data-a="chat">💬 Chat${red(chatNew())}</button>`:""}${sugOn&&!S.guest?` <button data-a="suggest">💡 Suggest</button>`:""}${S.adm?`<br><button data-a="admin">🛠️ Admin${red(sugNew())}</button>`:""}
-<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0">${tile("modes","🎮","Modes")}${tile("style","🎨","Style")}${tile("items","🎒","Items")}${tile("goals","🎯","Goals",ready())}${tile("ranks","🏆","Ranks")}${tile("set","⚙️","Settings")}</div><small>⚡ ${fast().toFixed(1)}x · ⭐ ${S.rs||0} · 🔁 ${S.re}</small>`+extra()+(S.gg?`<p><button data-a="gsearch">🔎 Google</button></p>`:"")}
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0">${tile("modes","🎮","Modes")}${tile("style","🎨","Style")}${tile("items","🎒","Items")}${tile("goals","🎯","Goals",ready())}${tile("ranks","🏆","Ranks")}${tile("set","⚙️","Settings")}</div><small>⚡ ${fast().toFixed(1)}x · ⭐ ${S.rs||0} · 🔁 ${S.re}</small>`+extra()}
 function hubHTML(){
  if(view=="modes")return hub("🎮 Modes",big("daily",`📅 Daily level (best ${S.daily?.d==today()?S.daily.best:0})`,S.cur)+big("bot","🤖 Play a bot")+(S.guest?"<p><small>Make an account to play friends.</small></p>":big("vs","⚔️ Versus a friend"))+(S.cur?"<p><small>Finish your paused run to play Daily.</small></p>":""));
  if(view=="style")return hub("🎨 Style",big("skins","⚪ Ball skins")+big("trails","✨ Ball trails")+big("themes","🌈 Themes")+big("music","🎵 Music"));
@@ -280,7 +280,7 @@ function watchDraw(){const c=$("wc"),t=$("wt");if(!c||!t||!wid)return;const f=wf
 const watchHTML=()=>`<h2>👀 ${esc(wname)}</h2><p id="wt">Connecting…</p><canvas id="wc" style="display:none;max-width:86%;max-height:52vh;margin:0 auto;border:2px solid var(--ln);border-radius:14px"></canvas><p><button data-a="wlist">Back</button></p>`;
 const wlistHTML=()=>`<h2>👀 Watch players</h2>`+(!navigator.onLine?"<p>📶 No internet</p>":people===null?"<p>Loading…</p>":typeof people=="string"?`<p>${people}</p>`:people.filter(u=>u.id!==S.uid).map(u=>`<p><button data-a="watch:${esc(u.id).replace(/"/g,"&quot;")}" style="width:80%">${esc(u.name||"Player")}</button></p>`).join("")||"<p>No other players yet.</p>")+`<button data-a="admin">Back</button>`;
 // one clear message for everybody when something needs the internet
-const NEEDS_NET=/^(vs|world|today|arcboard|users|send|gsend|gtake|gsearch|wlist|watch|chat|csend|ctoggle|cdel|suggest|ssend|stoggle|slist|sdel|challenge|guess|reset|uname)(:|$)/;
+const NEEDS_NET=/^(vs|world|today|arcboard|users|send|gsend|gtake|wlist|watch|chat|csend|ctoggle|cdel|suggest|ssend|stoggle|slist|sdel|challenge|guess|reset|uname)(:|$)/;
 const noNet=()=>toast("📶 No internet");
 {const e=$("toast");let from=null,dx=0,dy=0;
  const move=(x,y,o)=>{e.style.transform=`translate(calc(-50% + ${x}px),${y}px)`;e.style.opacity=o};
@@ -351,8 +351,6 @@ function looks(a){const[c,k]=a.split(":"),i=+k;
  if(c=="cedit"){if(S.adm){chatDel=!chatDel;menu();chatDraw()}return true}
  return false}
 let chatDel=false;
-// 🔎 the code "unblocknow" adds this: the real google.com in its own tab (Google won't sit inside another page)
-function googleIt(){if(!navigator.onLine)return noNet();window.open("https://www.google.com/","_blank","noopener")}
 function more(a){
  if(looks(a))return true;
  if(arcAct(a))return true;
@@ -376,7 +374,6 @@ function more(a){
  if(a=="slist"){if(S.adm&&db)loadSug();return true}
  if(a=="scopy"){if(S.adm)sugCopy();return true}
  if(a.startsWith("sdel:")){if(S.adm&&db)db.collection("suggestions").doc(a.slice(5)).delete().then(()=>{if(view=="slist")loadSug()}).catch(()=>toast("Couldn't delete it"));return true}
- if(a=="gsearch"){googleIt();return true}
  if(a=="addmoney"){const n=Math.floor(Number($("nm").value));if(S.adm&&n>0&&n<=999999999){S.coins+=n;amsg="Added "+n+" 🪙";save()}else amsg="Type a number from 1 to 999999999";menu();return true}
  if(a=="users"){if(!S.adm)return true;view="users";people=null;menu();loadUsers().then(()=>{if(view=="users"&&!run)menu()});return true}
  if(a=="gift"){if(S.gift!==today()){S.gift=today();S.coins+=150;S.inv.shield=Math.min(3,(S.inv.shield||0)+1);snd(660,880,1100);save()}menu();return true}
@@ -573,6 +570,6 @@ async function cloud(){try{const at=S.t,db=await window.claude?.use("db"),u=awai
  const d=db.doc("data/users/"+await u.id()),s=await d.get();
  if(s.exists){const c=JSON.parse(s.data().json);const mix=(a,b)=>[0,1,2,3,4].map(i=>Math.max(a?.[i]||0,b?.[i]||0)).filter(v=>v);const best=mix(c.best,S.best);if(c.t>at&&!run)S=Object.assign(fresh(),c);S.best=best;if(S.base)S.base=mix(c.base||c.best,S.base);if(!run)menu()}doc=d}catch(e){}}
 addEventListener("resize",()=>{if(!run)size()});
-size();menu();autoGuest();cloud();news();if(!navigator.onLine)noNet();document.addEventListener("visibilitychange",async()=>{if(document.hidden||run)return;try{const t=await(await fetch("index.html",{cache:"no-store"})).text(),m=t.match(/id="ver">([^<]+)</);if(m&&m[1]!=="Update 37"&&!run)location.reload()}catch(e){}});try{navigator.serviceWorker?.register("sw.js").catch(()=>{})}catch(e){}requestAnimationFrame(loop);
+size();menu();autoGuest();cloud();news();if(!navigator.onLine)noNet();document.addEventListener("visibilitychange",async()=>{if(document.hidden||run)return;try{const t=await(await fetch("index.html",{cache:"no-store"})).text(),m=t.match(/id="ver">([^<]+)</);if(m&&m[1]!=="Update 38"&&!run)location.reload()}catch(e){}});try{navigator.serviceWorker?.register("sw.js").catch(()=>{})}catch(e){}requestAnimationFrame(loop);
 })();
 </script></body></html>
