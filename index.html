@@ -27,7 +27,7 @@ input#nm,input#un{font:inherit;font-size:18px;padding:11px;border-radius:12px;bo
 <div id="toast" role="status"><img src="slider-icon.png" alt=""><div><b>Slider<i>now</i></b><span></span></div></div><div id="hud"><span><button id="lo" type="button" style="display:none;padding:4px 8px;margin:-4px 6px -4px -6px;font-size:12px">↩ Login</button><span id="sc"></span></span><span><span id="co"></span> <button id="pz" style="display:none;padding:4px 12px;margin:-4px 0 -4px 6px" aria-label="Pause">⏸</button></span></div>
 <div id="wrap"><canvas id="cv"></canvas><div id="menu"></div></div>
 <input id="sl" type="range" min="0" max="1000" value="500" aria-label="Move ball">
-<div id="ver">Update 39</div>
+<div id="ver">Update 39.3.3</div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" crossorigin="anonymous"></script>
@@ -82,15 +82,15 @@ const CODES={"b-is-best":["White ball unlocked!",()=>{if(!S.own.includes(5))S.ow
 let forgot=false;
 let vs=null,codes={},invite=null,unsubIn=null,unsubM=null,board=null,vmsg="",mine=true;
 const clean=t=>String(t??"").replace(/[<>&"]/g,""),low=t=>String(t).trim().toLowerCase().replace(/\//g,"");
-const NEWS=["🟨 Walk on the yellow ramps. No more ice slipping","⏳🧲💰 Catch falling power-ups","🌍🚀🌊🌋 New worlds every 3 levels","↔️ Sliding gaps start sooner","⚔️ Versus: every 10 lines speeds up the other player","💸 The admin can now take money too","🎵 Music and 🌈 themes in Style","💡 Suggestion box, when the admin opens it","💬 Global chat, when the admin turns it on","📶 The game now tells you when there is no internet","💌 Gifts can now come with a message","🧊🐉💀 3 new bosses, each with a secret ball","✨ 7 new ball trails","🎁 You can now get gifts","🏆 Score boards with names in the new games","🕹️ 3 new games for everyone: Dodge, Catch and Bounce!","👹 New Super Boss bot. Can you beat it?","🏠 New cleaner Home Screen","📋 Daily missions, 🏅 badges and 🎁 a free gift","🛡️ Shields and ✨ ball trails","👑 Boss bot. Beat it for the Crown skin","🧊 Ice lines and breaking lines","📅 Today’s Daily leaderboard and 📊 stats"];
+const NEWS=["🕹️ Better Dodge, Catch and Bounce: earn coins, grab 🪙, bombs cost a heart","🟨 Walk on the yellow ramps. No more ice slipping","⏳🧲💰 Catch falling power-ups","🌍🚀🌊🌋 New worlds every 3 levels","↔️ Sliding gaps start sooner","⚔️ Versus: every 10 lines speeds up the other player","💸 The admin can now take money too","🎵 Music and 🌈 themes in Style","💡 Suggestion box, when the admin opens it","💬 Global chat, when the admin turns it on","📶 The game now tells you when there is no internet","💌 Gifts can now come with a message","🧊🐉💀 3 new bosses, each with a secret ball","✨ 7 new ball trails","🎁 You can now get gifts","🏆 Score boards with names in the new games","🕹️ 3 new games for everyone: Dodge, Catch and Bounce!","👹 New Super Boss bot. Can you beat it?","🏠 New cleaner Home Screen","📋 Daily missions, 🏅 badges and 🎁 a free gift","🛡️ Shields and ✨ ball trails","👑 Boss bot. Beat it for the Crown skin","🧊 Ice lines and breaking lines","📅 Today’s Daily leaderboard and 📊 stats"];
 const pop=document.createElement("div");pop.style.cssText="position:fixed;inset:0;display:none;background:#000b;z-index:9;align-items:center;justify-content:center;text-align:center;padding:20px";document.body.appendChild(pop);
 const show=h=>{pop.innerHTML=`<div style="background:var(--bg);border:2px solid var(--ln);border-radius:18px;padding:18px;width:100%;max-height:100%;overflow:auto">${h}</div>`;pop.style.display="flex"};
 const hide=()=>{pop.style.display="none";pop.innerHTML=""};
 let toastT=0,hadOn=[];
 const toast=(t,ms=4000)=>{const e=$("toast");e.querySelector("span").textContent=t;e.style.display="none";void e.offsetWidth;e.style.display="flex";clearTimeout(toastT);toastT=setTimeout(()=>e.style.display="none",ms)};
-function news(){let seen;try{seen=localStorage.getItem("slider-seen")}catch(e){}if(seen!=="39")show(`<h2>✨ What's new in Update 39</h2>${NEWS.slice(0,5).map(n=>`<p>${n}</p>`).join("")}<button data-p="ok">Got it</button>`)}
+function news(){let seen;try{seen=localStorage.getItem("slider-seen")}catch(e){}if(seen!=="39.3.3")show(`<h2>✨ What's new in Update 39.3.3</h2>${NEWS.slice(0,5).map(n=>`<p>${n}</p>`).join("")}<button data-p="ok">Got it</button>`)}
 pop.onclick=async e=>{const p=e.target.dataset.p;if(!p)return;hide();
- if(p=="ok"){try{localStorage.setItem("slider-seen","39")}catch(x){}}
+ if(p=="ok"){try{localStorage.setItem("slider-seen","39.3.3")}catch(x){}}
  if(p=="no"&&invite){db.collection("matches").doc(invite).update({status:"no"}).catch(()=>{});delete codes[invite];invite=null}};
 const post=()=>{if(db&&S.uid&&S.best[0])db.collection("scores").doc(S.uid).set({name:S.user,lines:S.best[0]},{merge:true}).catch(()=>{})};
 async function claim(){const d=db.collection("names").doc(low(S.user));const n=await d.get();if(!n.exists){await d.set({uid:S.uid});mine=true}else mine=n.data().uid===S.uid}
@@ -214,21 +214,27 @@ function adminHTML(){const b=(a,t,extra="")=>`<button data-a="${a}" style="margi
  return `<h2>🛠️ Admin</h2><div class="row"><input id="nm" inputmode="numeric" maxlength="9" placeholder="Money" aria-label="Amount" style="width:55%;margin:4px 0">${b("addmoney","Add 🪙")}</div><small>You have ${S.coins} 🪙 ${amsg?" · "+amsg:""}</small><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0">${b("users","👥<br>Users")}${b("send","🎁<br>Gift")}${b("wlist","👀<br>Watch")}</div><div class="row" style="padding:8px 10px"><span>💬 Chat</span><span>${onoff("ctoggle",chatOn)} ${b("chat","Open")}</span></div><div class="row" style="padding:8px 10px"><span>💡 Ideas</span><span>${onoff("stoggle",sugOn)} ${b("slist","Read"+red(sugNew()))}</span></div><p><button data-a="home">Back</button></p>`}
 function usersHTML(){return `<h2>👥 Users ${Array.isArray(people)?"("+people.length+")":""}</h2>`+(people!==null&&pnote?`<p><small>${pnote}</small></p>`:"")+(people===null?"<p>Loading…</p>":typeof people=="string"?`<p>${people}</p>`:people.length?people.map(u=>`<div class="row" style="display:block;padding:8px;overflow-wrap:anywhere"><b>${esc(u.name||"Player")}</b><br><small>${esc(u.email||"email not saved yet")}</small></div>`).join(""):"<p>No users yet.</p>")+`<p><button data-a="admin">Back</button></p>`}
 // 🕹️ More games, for everyone: same look, slider, skins and accounts, each with its own high score
-const GAMES={dodge:["☄️","Dodge","Slide away from the blocks"],catch:["⭐","Catch","Catch stars, skip bombs. 3 misses and you're out"],bounce:["🏓","Bounce","Keep the ball up with the paddle"]};
+const GAMES={dodge:["☄️","Dodge","Slide away from the blocks"],catch:["⭐","Catch","Catch stars, skip bombs. Lose 3 hearts and you're out"],bounce:["🏓","Bounce","Keep the ball up with the paddle"]};
 let arc=null,held=null,last_=null;
 const arcBest=k=>(S.ar||{})[k]||0,heldMine=()=>held&&held.u===(S.uid||S.user);
 const postArc=()=>{if(!db||!S.uid)return;// never lower the main score: send lines only if known, and start at 0 only for a brand new entry
  const d={name:S.user};if(S.best[0])d.lines=S.best[0];for(const k in GAMES)if(arcBest(k))d["a_"+k]=arcBest(k);const doc=db.collection("scores").doc(S.uid);doc.set(d,{merge:true}).catch(()=>{if(d.lines===undefined)doc.set({...d,lines:0},{merge:true}).catch(()=>{})})};
-function arcShow(){size();$("menu").style.display="none";$("sl").style.display="";hide();$("lo").style.display="none";$("pz").style.display="";run=true;last=performance.now();hud()}
-function arcStart(k){held=null;const to=18+$("sl").value/1000*(W-36);arc={k,old:arcBest(k),u:S.uid||S.user,n:0,t:0,items:[],lives:3,px:to,bx:W/2,by:H*.3,vx:(Math.random()<.5?-1:1)*150,vy:230};arcShow()}
+function arcShow(){size();$("menu").style.display="none";$("sl").style.display="";hide();$("lo").style.display="none";$("pz").style.display="";arc.wait=1.2;run=true;last=performance.now();hud()}
+function arcStart(k){held=null;const to=18+$("sl").value/1000*(W-36);arc={k,old:arcBest(k),u:S.uid||S.user,n:0,t:0,items:[],lives:3,coins:0,gold:null,gt:5+Math.random()*5,flash:0,px:to,bx:W/2,by:H*.3,vx:(Math.random()<.5?-1:1)*150,vy:230};arcShow()}
 // called on pause too, so closing the app never loses a score
 const arcKeep=a=>{if(a.n>arcBest(a.k)){S.ar={...S.ar,[a.k]:a.n};save();postArc()}};
-function arcOver(){const a=arc;run=false;arc=null;snd(330,247,165);last_={k:a.k,n:a.n,high:a.n>a.old};if(a.n)S.aa=last_;arcKeep(a);save();postArc();view="arcade";menu()}
+function arcOver(){const a=arc;run=false;arc=null;snd(330,247,165);const pay=a.n*(on("money")?2:1);S.coins+=pay;last_={k:a.k,n:a.n,high:a.n>a.old,c:pay+(a.coins||0)};if(a.n)S.aa=last_;arcKeep(a);save();postArc();view="arcade";menu()}
 function arcStep(dt){const a=arc,R=18,to=R+$("sl").value/1000*(W-2*R),py=H*.8;a.px+=Math.max(-900*dt,Math.min(900*dt,to-a.px));
+ if(a.wait>0){a.wait-=dt;return}
+ a.flash-=dt;
+ // 🪙 a bonus coin drifts down now and then in all three games
+ if(!a.gold&&(a.gt-=dt)<=0){a.gold={x:30+Math.random()*(W-60),y:-20};a.gt=7+Math.random()*6}
+ if(a.gold){const o=a.gold,hx=a.k=="bounce"?a.bx:a.px,hy=a.k=="bounce"?a.by:py;o.y+=130*dt;
+  if(Math.hypot(o.x-hx,o.y-hy)<R+18){const c=10*(on("money")?2:1);S.coins+=c;a.coins+=c;a.gold=null;snd(880,1320);save()}else if(o.y>H+30)a.gold=null}
  const point=()=>{a.n++;snd(...a.n%10?[520]:[520,660,780]);hud()};
  if(a.k=="bounce"){const q=Math.min(2.3,1+a.n*.03),half=Math.max(34,65-a.n),top=H*.85,was=a.by;a.bx+=a.vx*q*dt;a.by+=a.vy*q*dt;
   if(a.bx<R){a.bx=R;a.vx=Math.abs(a.vx)}if(a.bx>W-R){a.bx=W-R;a.vx=-Math.abs(a.vx)}if(a.by<R){a.by=R;a.vy=Math.abs(a.vy)}
-  if(a.vy>0&&was+R<=top&&a.by+R>=top&&Math.abs(a.bx-a.px)<half+R*.6){a.by=top-R;a.vy=-Math.abs(a.vy);a.vx=Math.max(-280,Math.min(280,(a.bx-a.px)/half*240+(Math.random()-.5)*40));point()}
+  if(a.vy>0&&was+R<=top&&a.by+R>=top&&Math.abs(a.bx-a.px)<half+R*.6){a.by=top-R;a.vy=-Math.abs(a.vy);a.vx=Math.max(-280,Math.min(280,(a.bx-a.px)/half*240+(Math.random()-.5)*40));if(Math.abs(a.vx)<60)a.vx=a.vx<0?-60:60;point()}
   if(a.by>H+R)arcOver();return}
  a.t-=dt;
  if(a.k=="dodge"){const v=Math.min(430,180+a.n*4),w=W*.22;
@@ -237,18 +243,22 @@ function arcStep(dt){const a=arc,R=18,to=R+$("sl").value/1000*(W-2*R),py=H*.8;a.
    if(!o.done&&o.y>py+R){o.done=true;if(!o.extra)point()}}}
  else{const v=Math.min(460,190+a.n*5);
   if(a.t<=0){a.t=Math.max(.45,.95-a.n*.012);a.items.push({x:24+Math.random()*(W-48),y:-20,bomb:Math.random()<.25})}
-  for(const o of a.items){o.y+=v*dt;if(o.done)continue;if(Math.hypot(a.px-o.x,py-o.y)<R+14){o.done=o.got=true;if(o.bomb)return arcOver();point()}else if(o.y>py+30){o.done=true;if(!o.bomb){snd(180,120);if(--a.lives<1)return arcOver();hud()}}}}
+  for(const o of a.items){o.y+=v*dt;if(o.done)continue;if(Math.hypot(a.px-o.x,py-o.y)<R+14){o.done=o.got=true;if(o.bomb){a.flash=.35;snd(140,90);if(--a.lives<1)return arcOver();hud()}else point()}else if(o.y>py+30){o.done=true;if(!o.bomb){snd(180,120);if(--a.lives<1)return arcOver();hud()}}}}
  a.items=a.items.filter(o=>o.y<H+30&&!o.got)}
-function arcPaint(){const a=arc;if(!a)return;g.fillStyle=line;g.textAlign="center";
+function arcPaint(){const a=arc;if(!a)return;g.textAlign="center";
+ if(a.flash>0){g.fillStyle="#ff2a2a44";g.fillRect(0,0,W,H)}
+ if(a.gold){g.font="28px system-ui";g.fillStyle="#fff";g.fillText("🪙",a.gold.x,a.gold.y+10)}
+ if(a.wait>0){g.font="bold 30px system-ui";g.fillStyle="#fff";g.fillText("Get ready…",W/2,H*.45)}
+ g.fillStyle=line;
  if(a.k=="bounce"){const half=Math.max(34,65-a.n);g.fillRect(a.px-half,H*.85,half*2,14);x=a.bx;y=a.by;ball();return}
  for(const o of a.items){if(a.k=="dodge"){g.fillStyle=line;g.fillRect(o.x,o.y,o.w,20)}else{g.font="28px system-ui";g.fillStyle="#fff";g.fillText(o.bomb?"💣":"⭐",o.x,o.y+10)}}
  x=a.px;y=H*.8;ball()}
 const arcHud=()=>{theme(1+Math.floor(arc.n/10));const k=arc.k;$("sc").textContent=GAMES[k][0]+" "+GAMES[k][1]+" · "+arc.n+" · Best "+Math.max(arc.n,arcBest(k))+(k=="catch"?" · "+"❤️".repeat(Math.max(0,arc.lives)):"")};
-function arcHTML(){const l=last_;return `<h2>🕹️ More games</h2>`+(l?`<p><b>${GAMES[l.k][1]}: ${l.n}</b>${l.high?" 🏆 New high score!":""}</p>`:"")+(heldMine()?`<p><button data-a="arcgo" style="width:80%">▶ Continue ${GAMES[held.k][1]}</button></p>`:"")+Object.entries(GAMES).map(([k,[i,n,t]])=>`<p><button data-a="arc:${k}" style="width:80%">${i} ${n}</button><br><small>${t} · Best ${arcBest(k)}</small>${arcTop(k)}${S.guest?"":`<br><button data-a="arcboard:${k}">🌍 ${n} scores</button>`}</p>`).join("")+`<button data-a="home">Back</button>`}
+function arcHTML(){const l=last_;return `<h2>🕹️ More games</h2>`+(l?`<p><b>${GAMES[l.k][1]}: ${l.n}</b>${l.c?` · +${l.c} 🪙`:""}${l.high?" 🏆 New high score!":""}</p>`:"")+(heldMine()?`<p><button data-a="arcgo" style="width:80%">▶ Continue ${GAMES[held.k][1]}</button></p>`:"")+Object.entries(GAMES).map(([k,[i,n,t]])=>`<p><button data-a="arc:${k}" style="width:80%">${i} ${n}</button><br><small>${t} · Best ${arcBest(k)}</small>${arcTop(k)}${S.guest?"":`<br><button data-a="arcboard:${k}">🌍 ${n} scores</button>`}</p>`).join("")+`<button data-a="home">Back</button>`}
 let arcK="dodge";
 function arcBoardHTML(){return `<h2>🌍 ${GAMES[arcK][1]} high scores</h2>`+(board===null?"<p>Loading…</p>":typeof board=="string"?`<p>${board}</p>`:board.length?board.map((t,i)=>row(`#${i+1} ${clean(t.name)}`,`<b>${Number(t["a_"+arcK])||0}</b>`)).join(""):"<p>No scores yet.</p>")+`<p><button data-a="arcade">Back</button></p>`}
 const arcTop=k=>(S.ab?.[k]||[]).map(([n,name],i)=>row(`#${i+1} ${esc(name)}`,`<b>${Number(n)||0}</b>`)).join("");
-const arcEndHTML=()=>{const{k,n,high}=S.aa,top=arcTop(k);return `<h1>${high?"🏆 New high score!":"Run over"}</h1><p>${GAMES[k][0]} ${GAMES[k][1]}: ${n}</p><input id="nm" maxlength="12" placeholder="Your name" aria-label="Your name"><p><button data-a="aname">Save</button><button data-a="askip">Skip</button></p>${top?`<h3>Score board</h3>${top}`:""}`};
+const arcEndHTML=()=>{const{k,n,high}=S.aa,top=arcTop(k);return `<h1>${high?"🏆 New high score!":"Run over"}</h1><p>${GAMES[k][0]} ${GAMES[k][1]}: ${n}${S.aa.c?` · +${S.aa.c} 🪙`:""}</p><input id="nm" maxlength="12" placeholder="Your name" aria-label="Your name"><p><button data-a="aname">Save</button><button data-a="askip">Skip</button></p>${top?`<h3>Score board</h3>${top}`:""}`};
 function arcAct(a){const[c,k]=a.split(":");
  if(c=="aname"||c=="askip"){if(S.aa){const{k,n}=S.aa,name=(c=="aname"&&$("nm").value.trim().slice(0,12))||"Untitled";S.ab={...S.ab,[k]:[...(S.ab?.[k]||[]),[n,name]].sort((x,y)=>y[0]-x[0]).slice(0,5)};delete S.aa;save()}view="arcade";menu();return true}
  if(c=="arcade"){last_=null;view="arcade";menu();return true}
@@ -570,6 +580,6 @@ async function cloud(){try{const at=S.t,db=await window.claude?.use("db"),u=awai
  const d=db.doc("data/users/"+await u.id()),s=await d.get();
  if(s.exists){const c=JSON.parse(s.data().json);const mix=(a,b)=>[0,1,2,3,4].map(i=>Math.max(a?.[i]||0,b?.[i]||0)).filter(v=>v);const best=mix(c.best,S.best);if(c.t>at&&!run)S=Object.assign(fresh(),c);S.best=best;if(S.base)S.base=mix(c.base||c.best,S.base);if(!run)menu()}doc=d}catch(e){}}
 addEventListener("resize",()=>{if(!run)size()});
-size();menu();autoGuest();cloud();news();if(!navigator.onLine)noNet();document.addEventListener("visibilitychange",async()=>{if(document.hidden||run)return;try{const t=await(await fetch("index.html",{cache:"no-store"})).text(),m=t.match(/id="ver">([^<]+)</);if(m&&m[1]!=="Update 39"&&!run)location.reload()}catch(e){}});try{navigator.serviceWorker?.register("sw.js").catch(()=>{})}catch(e){}requestAnimationFrame(loop);
+size();menu();autoGuest();cloud();news();if(!navigator.onLine)noNet();document.addEventListener("visibilitychange",async()=>{if(document.hidden||run)return;try{const t=await(await fetch("index.html",{cache:"no-store"})).text(),m=t.match(/id="ver">([^<]+)</);if(m&&m[1]!=="Update 39.3.3"&&!run)location.reload()}catch(e){}});try{navigator.serviceWorker?.register("sw.js").catch(()=>{})}catch(e){}requestAnimationFrame(loop);
 })();
 </script></body></html>
