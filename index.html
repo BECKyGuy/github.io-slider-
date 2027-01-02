@@ -41,11 +41,17 @@ html.neon #replay h1{text-shadow:0 0 8px #fff,0 0 22px #ff2bd6,0 0 40px #ff2bd6}
 html.neon #replay #rskip{background:#150a2e;color:#fff}
 html.neon #rcv{border-color:#22f3ff;box-shadow:0 0 14px #22f3ff}
 html.neon #toast{background:#0d0520f2;color:#fff;box-shadow:inset 0 0 0 2px var(--ln),0 0 18px var(--ln)}
+html.world #menu{background-color:#06253f;background-image:radial-gradient(circle at 20% 0,#1d8a9e66,transparent 55%),radial-gradient(circle at 90% 30%,#6a3fb066,transparent 50%),linear-gradient(#0b3a66,#041524);background-size:100% 100%;color:#fff;padding-bottom:34px}
+#nstar,#ncash{font:inherit;font-size:18px;padding:10px;border-radius:12px;border:0;width:70%;margin-bottom:6px;user-select:text;-webkit-user-select:text}
+.wcard{display:flex;flex-direction:column;align-items:center;width:92%;margin:10px auto;padding:18px;gap:4px}.wcard span{font-size:52px}.wcard b{font-size:21px}
+.isle{border-radius:18px;padding:8px 6px;margin:8px 0;text-shadow:0 1px 3px #000c;color:#fff}.isle>div{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:6px 0}.isle button{margin:0;padding:8px 0;min-width:0;font-size:18px}.isle button small{display:block;font-size:11px;color:#ffd633}
+.lots{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:8px;background:#3c8f4a;border-radius:16px}.lot{margin:0;padding:6px 0;min-width:0;min-height:64px}.lot span{font-size:28px}.lot small{display:block;font-size:9px}.lot:disabled{opacity:1}
+#tname{font:inherit;font-size:18px;padding:10px;border-radius:12px;border:0;width:80%;user-select:text;-webkit-user-select:text}
 </style></head><body>
 <div id="replay"><h1 id="rtitle"></h1><canvas id="rcv" aria-label="Replay"></canvas><p>Slow motion replay</p><button id="rskip" type="button">Skip ⏭</button></div><div id="toast" role="status"><img src="slider-icon.png" alt=""><div><b>Slider<i>now</i></b><span></span></div></div><div id="hud"><span><button id="lo" type="button" style="display:none;padding:4px 8px;margin:-4px 6px -4px -6px;font-size:12px">↩ Login</button><span id="sc"></span></span><span><span id="co"></span> <button id="pz" style="display:none;padding:4px 12px;margin:-4px 0 -4px 6px" aria-label="Pause">⏸</button></span></div>
 <div id="wrap"><canvas id="cv"></canvas><div id="menu"></div></div>
 <input id="sl" type="range" min="0" max="1000" value="500" aria-label="Move ball">
-<div id="ver">Update 40.0</div>
+<div id="ver">Update 40.1</div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" crossorigin="anonymous"></script>
@@ -75,7 +81,7 @@ let ac=null;
 const wake=()=>{if(S.mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!="running")ac.resume()?.catch?.(()=>{})}catch(e){}};
 function snd(...notes){if(S.mute||ac?.state!="running")return;notes.forEach((f,i)=>{const t=ac.currentTime+i*.08,o=ac.createOscillator(),v=ac.createGain();o.type="triangle";o.frequency.value=f;v.gain.setValueAtTime(.12,t);v.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.15)})}
 addEventListener("pointerdown",wake);addEventListener("touchend",wake);
-const sndRow=()=>`<p><button data-a="snd">${S.mute?"🔇 Sound is off":"🔊 Sound is on"}</button> <button data-a="neon">${preview?"🌃 Neon is on":"🌃 Neon is off"}</button></p>`;
+const sndRow=()=>`<p><button data-a="snd">${S.mute?"🔇 Sound is off":"🔊 Sound is on"}</button> <button data-a="neon">${preview?"🌃 Neon is on":"🌃 Neon is off"}</button></p><p><button data-a="inbox">📨 My messages</button></p>`;
 const color=i=>SK[i][1]=="rain"?`hsl(${Date.now()/8%360} 100% 60%)`:SK[i][1];
 function size(){const r=$("wrap").getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)}
 const today=()=>new Date().toLocaleDateString("en-CA");
@@ -103,26 +109,26 @@ const CODES={"b-is-best":["White ball unlocked!",()=>{if(!S.own.includes(5))S.ow
 let forgot=false;
 let vs=null,codes={},invite=null,unsubIn=null,unsubM=null,board=null,vmsg="",mine=true;
 const clean=t=>String(t??"").replace(/[<>&"]/g,""),low=t=>String(t).trim().toLowerCase().replace(/\//g,"");
-const NEWS=[["🌃 Update 40",["✨ Neon Arcade look. Turn it off in Settings","🏎️ The game keeps speeding up after 150 lines","👀 Back works while watching","🎁 The admin can send bigger gifts"]]];
+const NEWS=[["🌍 New Worlds",["🏝️ Island Adventure: 6 islands, 30 levels and bosses","⭐ Earn stars and spend them in the star shop","🏙️ Slider City: build a town that earns coins","🚚 Do delivery jobs and 👀 visit other towns","✨ 3 new trails to earn"]],["📨 Also",["📨 Your messages are saved in Settings"]]];
 const pop=document.createElement("div");pop.style.cssText="position:fixed;inset:0;display:none;background:#000b;z-index:9;align-items:center;justify-content:center;text-align:center;padding:20px";document.body.appendChild(pop);
 const show=h=>{pop.innerHTML=`<div style="background:var(--bg);border:2px solid var(--ln);border-radius:18px;padding:18px;width:100%;max-height:100%;overflow:auto">${h}</div>`;pop.style.display="flex"};
 const hide=()=>{pop.style.display="none";pop.innerHTML=""};
 let toastT=0,hadOn=[];
 const toast=(t,ms=4000)=>{const e=$("toast");e.querySelector("span").textContent=t;e.style.display="none";void e.offsetWidth;e.style.display="flex";clearTimeout(toastT);toastT=setTimeout(()=>e.style.display="none",ms)};
-function news(){let seen;try{seen=localStorage.getItem("slider-seen")}catch(e){}if(seen!=="40.0")show(`<h2>✨ What's new in Update 40.0</h2>${NEWS.map(([h,l])=>`<h3 style="margin:12px 0 2px">${h}</h3>${l.map(n=>`<p style="margin:5px 0;font-size:14px">${n}</p>`).join("")}`).join("")}<button data-p="ok" style="position:sticky;bottom:0;width:100%;margin:10px 0 0">Got it</button>`)}
+function news(){let seen;try{seen=localStorage.getItem("slider-seen")}catch(e){}if(seen!=="40.1")show(`<h2>✨ What's new in Update 40.1</h2>${NEWS.map(([h,l])=>`<h3 style="margin:12px 0 2px">${h}</h3>${l.map(n=>`<p style="margin:5px 0;font-size:14px">${n}</p>`).join("")}`).join("")}<button data-p="ok" style="position:sticky;bottom:0;width:100%;margin:10px 0 0">Got it</button>`)}
 pop.onclick=async e=>{const p=e.target.dataset.p;if(!p)return;hide();
- if(p=="ok"){try{localStorage.setItem("slider-seen","40.0")}catch(x){}}
+ if(p=="ok"){try{localStorage.setItem("slider-seen","40.1")}catch(x){}}
  if(p=="no"&&invite){db.collection("matches").doc(invite).update({status:"no"}).catch(()=>{});delete codes[invite];invite=null}};
 const post=()=>{if(db&&S.uid&&S.best[0])db.collection("scores").doc(S.uid).set({name:S.user,lines:S.best[0]},{merge:true}).catch(()=>{})};
 async function claim(){const d=db.collection("names").doc(low(S.user));const n=await d.get();if(!n.exists){await d.set({uid:S.uid});mine=true}else mine=n.data().uid===S.uid}
 let gifts=[],unsubG;
 function takeGifts(){if(run||!S.uid||view!="home"||S.ask||S.aa||pop.style.display=="flex")return;
- const got=S.got||[],mine=gifts.filter(x=>!got.includes(x.id)&&(x.to===S.uid||x.to==="all"&&Date.now()-x.at<6048e5));if(!mine.length)return;
- let coins=0,lost=0;const skins=[],notes=[],trails=[],bigs=[],more_=[];for(const x of mine){if(x.all===true){const ns=SK.map((k,i)=>i).filter(i=>!S.own.includes(i)),nt=TR.map((t,i)=>i).filter(i=>i&&!(S.trs||[]).includes(i));S.own.push(...ns);S.trs=[...(S.trs||[0]),...nt];if(ns.length||nt.length)more_.push("every skin and trail")}if(Number.isInteger(x.shields)&&x.shields>0){const had=S.inv.shield||0;S.inv.shield=Math.min(3,had+x.shields);if(S.inv.shield>had)more_.push(S.inv.shield-had+" 🛡️")}if(typeof x.msg=="string"&&x.msg.trim())x.big?bigs.push(x):notes.push(x.msg.slice(0,300));if(Number.isInteger(x.trail)&&x.trail>0&&TR[x.trail]&&!(S.trs||[]).includes(x.trail)){S.trs=[...(S.trs||[0]),x.trail];trails.push(TR[x.trail][0])}if(Number.isInteger(x.coins)&&x.coins>0&&x.coins<=999999999)coins+=x.coins;if(Number.isInteger(x.coins)&&x.coins<0&&x.coins>=-999999999&&!(x.to==="all"&&S.adm))lost-=x.coins;if(Number.isInteger(x.skin)&&SK[x.skin]&&!S.own.includes(x.skin)){S.own.push(x.skin);skins.push(SK[x.skin][0])}}
+ const got=S.got||[],mine=gifts.filter(x=>!got.includes(x.id)&&(x.to===S.uid||x.to==="all"&&Date.now()-x.at<6048e5)).sort((a,b)=>a.at-b.at);if(!mine.length)return;
+ let coins=0,lost=0;const skins=[],notes=[],trails=[],bigs=[],more_=[];for(const x of mine){if(typeof x.msg=="string"&&x.msg.trim())keepMessage(x);const boss_=x.to==="all"&&S.adm;if(x.isl&&typeof x.isl=="object"&&!(boss_&&x.isl.reset))applyIsl(x.isl,more_);if(x.city&&typeof x.city=="object"&&!(boss_&&x.city.reset))applyCity(x.city,more_);if(x.all===true){const ns=SK.map((k,i)=>i).filter(i=>!S.own.includes(i)),nt=TR.map((t,i)=>i).filter(i=>i&&!(S.trs||[]).includes(i));S.own.push(...ns);S.trs=[...(S.trs||[0]),...nt];if(ns.length||nt.length)more_.push("every skin and trail")}if(Number.isInteger(x.shields)&&x.shields>0){const had=S.inv.shield||0;S.inv.shield=Math.min(3,had+x.shields);if(S.inv.shield>had)more_.push(S.inv.shield-had+" 🛡️")}if(typeof x.msg=="string"&&x.msg.trim())x.big?bigs.push(x):notes.push(x.msg.slice(0,300));if(Number.isInteger(x.trail)&&x.trail>0&&TR[x.trail]&&!(S.trs||[]).includes(x.trail)){S.trs=[...(S.trs||[0]),x.trail];trails.push(TR[x.trail][0])}if(Number.isInteger(x.coins)&&x.coins>0&&x.coins<=999999999)coins+=x.coins;if(Number.isInteger(x.coins)&&x.coins<0&&x.coins>=-999999999&&!(x.to==="all"&&S.adm))lost-=x.coins;if(Number.isInteger(x.skin)&&SK[x.skin]&&!S.own.includes(x.skin)){S.own.push(x.skin);skins.push(SK[x.skin][0])}}
  S.got=[...got,...mine.map(x=>x.id)].slice(-500);S.coins+=coins;lost=Math.min(lost,S.coins);S.coins-=lost;save();hud();if(bigs.length){snd(520,660,880);const q=bigs.sort((a,b)=>a.at-b.at)[bigs.length-1],body=bigs.map(b=>b.msg.slice(0,1000)).join("\n");show(announceCard(String(q.title||"✨ What's new").slice(0,60),body,String(q.btn||"").slice(0,24)))}if(!coins&&!lost&&!skins.length&&!trails.length&&!notes.length&&!more_.length)return;
  const what=[coins?coins+" 🪙":"",...skins.map(n=>n+" skin"),...trails.map(n=>n+" trail"),...more_].filter(Boolean);snd(660,880,1100);toast([what.length?"🎁 You got "+what.join(" and "):"",lost?"💸 "+lost+" 🪙 was taken":"",...notes.map(n=>"💬 "+n)].filter(Boolean).join(" · "),8000);menu()}
 function listen(){unsubIn?.();claim().catch(()=>{});post();postMe();if(S.daily?.d==today())postDaily();if(Object.keys(S.ar||{}).length)postArc();
- listenWatch();listenChat();listenSug();
+ listenWatch();listenChat();listenSug();listenWorlds();
  unsubG?.();gifts=[];unsubG=db.collection("gifts").where("to","in",[S.uid,"all"]).onSnapshot(q=>{gifts=q.docs.map(d=>({...d.data(),id:d.id}));takeGifts()},()=>{});
  unsubIn=db.collection("matches").where("host","==",S.uid).onSnapshot(q=>q.docs.forEach(d=>{const m=d.data(),id=d.id;if(Date.now()-m.at>120000)return;
   if(m.status=="ask"&&S.cur&&!run){d.ref.update({status:"no"}).catch(()=>{});return}
@@ -172,7 +178,7 @@ function botPaint(b){const k=.2,w=W*k,h=H*k;g.save();g.translate(W-w-6,6);g.glob
  if(b.dead){g.font="120px system-ui";g.textAlign="center";g.fillText("💥",W/2,H/2)}else{g.font="62px system-ui";g.textAlign="center";g.fillText("🤖",b.x,b.y+20)}
  g.restore()}
 const botHTML=()=>`<h2>🤖 Play a bot</h2><p>Same level for both. Last one still in wins!</p>${S.cur?"<p>Finish your paused run first</p>":BOTS.map((b,i)=>`<p><button data-a="bot:${i}">${b[0]}</button></p>`).join("")}`+back;
-const TR=[["None",0,""],["Fire",800,"#ff7a1f"],["Sparkle",1500,"#fff6a8"],["Rainbow",2500,"rain"],["Smoke",500,"#b9b4c7"],["Ice",1000,"#9fe8ff"],["Bubbles",2000,"#7fd8ff","ring"],["Hearts",3000,"#ff5fa2","❤️"],["Stars",3500,"#ffd633","⭐"],["Lightning",4500,"#ffe14a","⚡"],["Ghost",6000,"#ffffff","ghost"]];
+const TR=[["None",0,""],["Fire",800,"#ff7a1f"],["Sparkle",1500,"#fff6a8"],["Rainbow",2500,"rain"],["Smoke",500,"#b9b4c7"],["Ice",1000,"#9fe8ff"],["Bubbles",2000,"#7fd8ff","ring"],["Hearts",3000,"#ff5fa2","❤️"],["Stars",3500,"#ffd633","⭐"],["Lightning",4500,"#ffe14a","⚡"],["Ghost",6000,"#ffffff","ghost"],["Palms",-1,"#57d66b","🌴"],["Shells",-1,"#ffd9c2","🐚"],["Fireworks",-1,"#ff5fd2","🎆"]];
 let trail=[],vx=0;
 function drawTrail(){const[,,col,shape]=TR[S.tr];g.save();g.textAlign="center";g.textBaseline="middle";trail.forEach((t,i)=>{const k=i/trail.length;g.globalAlpha=k*.6;g.fillStyle=g.strokeStyle=col=="rain"?`hsl(${(i*26+Date.now()/5)%360} 100% 60%)`:col;
  if(shape&&shape!="ring"&&shape!="ghost"){if(i%3==0){g.globalAlpha=k*.9;g.font=`${8+k*16|0}px system-ui`;g.fillText(shape,t.x,t.y)}return}
@@ -190,14 +196,14 @@ const ready=()=>MI.some(([k,need,,],i)=>mi()[k]>=need&&!mi().got.includes(i))||(
 const tile=(a,i,t,dot)=>`<button data-a="${a}" style="margin:0;padding:12px 4px;position:relative"><span style="font-size:28px">${i}</span><br>${t}${dot?'<i class="dot" style="position:absolute;top:6px;right:0;width:14px;height:14px;background:#ff3344"></i>':""}</button>`;
 const hub=(t,h,to="home")=>`<h2>${t}</h2>${h}<p><button data-a="${to}">Back</button></p>`;
 const big=(a,t,dis)=>`<p><button data-a="${a}" style="width:80%" ${dis?"disabled":""}>${t}</button></p>`;
-function homeHTML(){return `<img src="slider-icon.png?v=25" alt="" style="width:64px"><h1 style="margin:4px">Slider</h1><p style="margin:6px">${score?`Level ${lv(score)} · ${score} lines, +${earned} 🪙`:"Slide to the holes. Don’t get pushed off the top!"}</p><button data-a="play" style="width:90%;font-size:22px">${S.cur?"▶ Continue level "+lv(S.cur.score):"▶ Play"}</button>${S.gift!==today()?`<br><button data-a="gift">🎁 Free daily gift</button>`:""}<br><button data-a="arcade">🕹️ More games</button>${chatOn&&!S.guest?` <button data-a="chat">💬 Chat${red(chatNew())}</button>`:""}${sugOn&&!S.guest?` <button data-a="suggest">💡 Suggest</button>`:""}${S.adm?`<br><button data-a="admin">🛠️ Admin${red(sugNew())}</button>`:""}
+function homeHTML(){return `<img src="slider-icon.png?v=25" alt="" style="width:64px"><h1 style="margin:4px">Slider</h1><p style="margin:6px">${score?`Level ${lv(score)} · ${score} lines, +${earned} 🪙`:"Slide to the holes. Don’t get pushed off the top!"}</p><button data-a="play" style="width:90%;font-size:22px">${S.cur?"▶ Continue level "+lv(S.cur.score):"▶ Play"}</button>${S.gift!==today()?`<br><button data-a="gift">🎁 Free daily gift</button>`:""}<br><button data-a="arcade">🕹️ More games</button> <button data-a="worlds">🌍 New Worlds</button>${chatOn&&!S.guest?` <button data-a="chat">💬 Chat${red(chatNew())}</button>`:""}${sugOn&&!S.guest?` <button data-a="suggest">💡 Suggest</button>`:""}${S.adm?`<br><button data-a="admin">🛠️ Admin${red(sugNew())}</button>`:""}
 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0">${tile("modes","🎮","Modes")}${tile("style","🎨","Style")}${tile("items","🎒","Items")}${tile("goals","🎯","Goals",ready())}${tile("ranks","🏆","Ranks")}${tile("set","⚙️","Settings")}</div><small>⚡ ${fast().toFixed(1)}x · ⭐ ${S.rs||0} · 🔁 ${S.re}</small>`+extra()}
 function hubHTML(){
  if(view=="modes")return hub("🎮 Modes",big("daily",`📅 Daily level (best ${S.daily?.d==today()?S.daily.best:0})`,S.cur)+big("bot","🤖 Play a bot")+(S.guest?"<p><small>Make an account to play friends.</small></p>":big("vs","⚔️ Versus a friend"))+(S.cur?"<p><small>Finish your paused run to play Daily.</small></p>":""));
  if(view=="style")return hub("🎨 Style",big("skins","⚪ Ball skins")+big("trails","✨ Ball trails")+big("themes","🌈 Themes")+big("music","🎵 Music"));
  if(view=="themes")return themesHTML();
  if(view=="music")return musicHTML();
- if(view=="trails")return hub("✨ Trails",TR.map((t,i)=>row(t[0],`<button data-a="tr:${i}" ${!S.trs.includes(i)&&S.coins<t[1]?"disabled":""}>${S.tr==i?"Using":S.trs.includes(i)?"Use":t[1]+" 🪙"}</button>`)).join(""),"style");
+ if(view=="trails")return hub("✨ Trails",TR.map((t,i)=>row(t[0],`<button data-a="tr:${i}" ${!S.trs.includes(i)&&(t[1]<0||S.coins<t[1])?"disabled":""}>${S.tr==i?"Using":S.trs.includes(i)?"Use":t[1]<0?(i==13?"City goal":"⭐ shop"):t[1]+" 🪙"}</button>`)).join(""),"style");
  if(view=="items"){let h=row(`🛡️ Shield x${S.inv.shield||0}<br><small>Saves you once. Not in Daily or matches</small>`,`<button data-a="buyshield" ${S.coins<500||(S.inv.shield||0)>=3?"disabled":""}>500 🪙</button>`);
   for(const k in ITEMS)h+=row(`${ITEMS[k][0]} x${S.inv[k]||0}`,`<button data-a="use:${k}" ${on(k)||!S.inv[k]?"disabled":""}>${on(k)?mins(S.boost[k]):"Use"}</button>`);
   return hub("🎒 Items",h+"<p><small>Get more potions by winning a special level.</small></p>")}
@@ -240,11 +246,11 @@ function usersTab(){if(people===null)return "<p>Loading…</p>";if(typeof people
  return `<p>${abtn("send","🎁 Gift everyone")} ${abtn("wlist","👀 Watch list")}</p>`+(pnote?`<p><small>${pnote}</small></p>`:"")+(people.length?people.map(u=>`<div class="row" style="display:block;padding:8px;overflow-wrap:anywhere"><b>${esc(u.name||"Player")}</b><br><small>${esc(u.email||"email not saved yet")}</small><br>${abtn("agift:"+att(u.id),"🎁 Gift")}${u.id!==S.uid?" "+abtn("watch:"+att(u.id),"👀 Watch"):""}</div>`).join(""):"<p>No users yet.</p>")}
 const moneyTab=()=>`<p>You have ${S.coins} 🪙</p><p>Whose money?<br><select id="gto" aria-label="Whose money"><option value="me">Me</option><option value="all">All players</option>${Array.isArray(people)?people.filter(u=>u.id!==S.uid).map(u=>`<option value="${att(u.id)}">${esc(u.name||"Player")}</option>`).join(""):""}</select></p><p><input id="nm" inputmode="numeric" maxlength="9" placeholder="How much?" aria-label="Amount"></p><p>${[100,1000,10000].map(n=>abtn("amt:"+n,n.toLocaleString("en-US"))).join(" ")}</p><p>${abtn("addmoney","➕ Add money")} ${abtn("gtake","➖ Take money","background:#ff3b30;color:#fff")}</p><p>${amsg}</p>`;
 function msgsTab(){const onoff=(a,on)=>abtn(a,on?"ON":"OFF",on?"background:#34c759;color:#000":"opacity:.65");
- return `<p>Send to<br><select id="gto" aria-label="Send to"><option value="all">Everyone</option>${peopleOpts()}</select></p><p><textarea id="gmsg" maxlength="300" placeholder="Your message" aria-label="Message"></textarea></p><p>${abtn("mmsg","💬 Send message")}</p><p>${abtn("announce","📢 Broadcast announcement")}</p><p>${amsg}</p><div class="row" style="padding:8px 10px"><span>💬 Chat</span><span>${onoff("ctoggle",chatOn)} ${abtn("chat","Open")}</span></div><div class="row" style="padding:8px 10px"><span>💡 Ideas</span><span>${onoff("stoggle",sugOn)} ${abtn("slist","Read"+red(sugNew()))}</span></div>`}
+ return `<p>Send to<br><select id="gto" aria-label="Send to"><option value="all">Everyone</option>${peopleOpts()}</select></p><p><textarea id="gmsg" maxlength="300" placeholder="Your message" aria-label="Message"></textarea></p><p>${abtn("mmsg","💬 Send message")} ${abtn("ghist","📜 Sent history")}</p><p>${abtn("announce","📢 Broadcast announcement")}</p><p>${amsg}</p><div class="row" style="padding:8px 10px"><span>💬 Chat</span><span>${onoff("ctoggle",chatOn)} ${abtn("chat","Open")}</span></div><div class="row" style="padding:8px 10px"><span>💡 Ideas</span><span>${onoff("stoggle",sugOn)} ${abtn("slist","Read"+red(sugNew()))}</span></div>`}
 function adminHTML(){const tab=(k,a,t)=>abtn(a,t,atab==k?"":"opacity:.55");
- return `<h2>🛠️ Admin</h2><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:0 0 10px">${tab("users","users","👥<br>Users")}${tab("msgs","atab:msgs","💬"+red(sugNew())+"<br>Messages")}${tab("money","atab:money","🪙<br>Money")}</div>${atab=="money"?moneyTab():atab=="msgs"?msgsTab():usersTab()}<p style="margin-bottom:30px">${abtn("catalog","📖 All items")} <button data-a="home">Back</button></p>`}
+ return `<h2>🛠️ Admin</h2><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:0 0 10px">${tab("users","users","👥<br>Users")}${tab("msgs","atab:msgs","💬"+red(sugNew())+"<br>Messages")}${tab("money","atab:money","🪙<br>Money")}${tab("isle","atab:isle","🏝️<br>Island")}${tab("cty","atab:cty","🏙️<br>City")}</div>${atab=="isle"?islTab():atab=="cty"?cityTab():atab=="money"?moneyTab():atab=="msgs"?msgsTab():usersTab()}<p style="margin-bottom:30px">${abtn("catalog","📖 All items")} <button data-a="home">Back</button></p>`}
 // keep what is being typed when the screen redraws
-function adminKeep(){for(const id of ["gto","nm","gmsg","gsk","gtr","gsh","atitle","abtnt"]){const e=$(id);if(!e)continue;const v=id=="gto"?gto:adraft[id];if(v!==undefined){const was=e.value;e.value=v;if(e.value!==String(v))e.value=was}}}
+function adminKeep(){for(const id of ["gto","nm","gmsg","gsk","gtr","gsh","nstar","ncash","gun","gbl","atitle","abtnt"]){const e=$(id);if(!e)continue;const v=id=="gto"?gto:adraft[id];if(v!==undefined){const was=e.value;e.value=v;if(e.value!==String(v))e.value=was}}}
 const adminLoad=()=>{loadUsers().then(()=>{if((view=="admin"||view=="send"||view=="announce")&&!run)menu()})};
 for(const t of ["input","change"])$("menu").addEventListener(t,e=>{if(view!="admin"&&view!="send"&&view!="announce")return;const{id,value}=e.target;if(id=="gto")gto=value;else if(id)adraft[id]=value});
 // 🕹️ More games, for everyone: same look, slider, skins and accounts, each with its own high score
@@ -253,12 +259,12 @@ let arc=null,held=null,last_=null;
 const arcBest=k=>(S.ar||{})[k]||0,heldMine=()=>held&&held.u===(S.uid||S.user);
 const postArc=()=>{if(!db||!S.uid)return;// never lower the main score: send lines only if known, and start at 0 only for a brand new entry
  const d={name:S.user};if(S.best[0])d.lines=S.best[0];for(const k in GAMES)if(arcBest(k))d["a_"+k]=arcBest(k);const doc=db.collection("scores").doc(S.uid);doc.set(d,{merge:true}).catch(()=>{if(d.lines===undefined)doc.set({...d,lines:0},{merge:true}).catch(()=>{})})};
-function arcShow(){size();$("menu").style.display="none";$("sl").style.display="";hide();$("lo").style.display="none";$("pz").style.display="";arc.wait=1.2;run=true;last=performance.now();hud()}
+function arcShow(){document.documentElement.classList.remove("world");size();$("menu").style.display="none";$("sl").style.display="";hide();$("lo").style.display="none";$("pz").style.display="";arc.wait=1.2;run=true;last=performance.now();hud()}
 function arcStart(k){held=null;const to=18+$("sl").value/1000*(W-36);arc={k,old:arcBest(k),u:S.uid||S.user,n:0,t:0,items:[],lives:3,coins:0,gold:null,gt:5+Math.random()*5,flash:0,px:to,bx:W/2,by:H*.3,vx:(Math.random()<.5?-1:1)*150,vy:230};arcShow()}
 // called on pause too, so closing the app never loses a score
 const arcKeep=a=>{if(a.n>arcBest(a.k)){S.ar={...S.ar,[a.k]:a.n};save();postArc()}};
 function arcOver(){const a=arc;run=false;arc=null;snd(330,247,165);const pay=a.n*(on("money")?2:1);S.coins+=pay;last_={k:a.k,n:a.n,high:a.n>a.old,c:pay+(a.coins||0)};if(a.n)S.aa=last_;arcKeep(a);save();postArc();view="arcade";menu()}
-function arcStep(dt){const a=arc,R=18,to=R+$("sl").value/1000*(W-2*R),py=H*.8;a.px+=Math.max(-900*dt,Math.min(900*dt,to-a.px));
+function arcStep(dt){if(arc.k=="isle")return isleStep(dt);if(arc.k=="job")return jobStep(dt);const a=arc,R=18,to=R+$("sl").value/1000*(W-2*R),py=H*.8;a.px+=Math.max(-900*dt,Math.min(900*dt,to-a.px));
  if(a.wait>0){a.wait-=dt;return}
  a.flash-=dt;
  // 🪙 a bonus coin drifts down now and then in all three games
@@ -279,7 +285,7 @@ function arcStep(dt){const a=arc,R=18,to=R+$("sl").value/1000*(W-2*R),py=H*.8;a.
   if(a.t<=0){a.t=Math.max(.45,.95-a.n*.012);a.items.push({x:24+Math.random()*(W-48),y:-20,bomb:Math.random()<.25})}
   for(const o of a.items){o.y+=v*dt;if(o.done)continue;if(Math.hypot(a.px-o.x,py-o.y)<R+14){o.done=o.got=true;if(o.bomb){a.flash=.35;snd(140,90);if(--a.lives<1)return arcOver();hud()}else point()}else if(o.y>py+30){o.done=true;if(!o.bomb){snd(180,120);if(--a.lives<1)return arcOver();hud()}}}}
  a.items=a.items.filter(o=>o.y<H+30&&!o.got)}
-function arcPaint(){const a=arc;if(!a)return;g.textAlign="center";
+function arcPaint(){const a=arc;if(!a)return;if(a.k=="isle")return islePaint();if(a.k=="job")return jobPaint();g.textAlign="center";
  if(a.flash>0){g.fillStyle="#ff2a2a44";g.fillRect(0,0,W,H)}
  if(a.gold){g.font="28px system-ui";g.fillStyle="#fff";g.fillText("🪙",a.gold.x,a.gold.y+10)}
  if(a.wait>0){g.font="bold 30px system-ui";g.fillStyle="#fff";g.fillText("Get ready…",W/2,H*.45)}
@@ -287,7 +293,7 @@ function arcPaint(){const a=arc;if(!a)return;g.textAlign="center";
  if(a.k=="bounce"){const half=Math.max(34,65-a.n);g.fillRect(a.px-half,H*.85,half*2,14);x=a.bx;y=a.by;ball();return}
  for(const o of a.items){if(a.k=="dodge"){g.fillStyle=line;g.fillRect(o.x,o.y,o.w,20)}else{g.font="28px system-ui";g.fillStyle="#fff";g.fillText(o.bomb?"💣":"⭐",o.x,o.y+10)}}
  x=a.px;y=H*.8;ball()}
-const arcHud=()=>{theme(1+Math.floor(arc.n/10));const k=arc.k;$("sc").textContent=GAMES[k][0]+" "+GAMES[k][1]+" · "+arc.n+" · Best "+Math.max(arc.n,arcBest(k))+(k=="catch"?" · "+"❤️".repeat(Math.max(0,arc.lives)):"")};
+const arcHud=()=>{if(arc.k=="isle")return isleHud();if(arc.k=="job")return jobHud();theme(1+Math.floor(arc.n/10));const k=arc.k;$("sc").textContent=GAMES[k][0]+" "+GAMES[k][1]+" · "+arc.n+" · Best "+Math.max(arc.n,arcBest(k))+(k=="catch"?" · "+"❤️".repeat(Math.max(0,arc.lives)):"")};
 function arcHTML(){const l=last_;return `<h2>🕹️ More games</h2>`+(l?`<p><b>${GAMES[l.k][1]}: ${l.n}</b>${l.c?` · +${l.c} 🪙`:""}${l.high?" 🏆 New high score!":""}</p>`:"")+(heldMine()?`<p><button data-a="arcgo" style="width:80%">▶ Continue ${GAMES[held.k][1]}</button></p>`:"")+Object.entries(GAMES).map(([k,[i,n,t]])=>`<p><button data-a="arc:${k}" style="width:80%">${i} ${n}</button><br><small>${t} · Best ${arcBest(k)}</small>${arcTop(k)}${S.guest?"":`<br><button data-a="arcboard:${k}">🌍 ${n} scores</button>`}</p>`).join("")+`<button data-a="home">Back</button>`}
 let arcK="dodge";
 function arcBoardHTML(){return `<h2>🌍 ${GAMES[arcK][1]} high scores</h2>`+(board===null?"<p>Loading…</p>":typeof board=="string"?`<p>${board}</p>`:board.length?board.map((t,i)=>row(`#${i+1} ${clean(t.name)}`,`<b>${Number(t["a_"+arcK])||0}</b>`)).join(""):"<p>No scores yet.</p>")+`<p><button data-a="arcade">Back</button></p>`}
@@ -302,7 +308,7 @@ function arcAct(a){const[c,k]=a.split(":");
  return false}
 // 👀 Admin live view. A player's game is only sent while the admin is watching that player (Firestore rules keep it admin only)
 let watchedTill=0,unsubW,sentAt=0,sentJ="",wid=null,wname="",wframe=null,wgot=0,unsubL,wpingAt=0,werr="";
-function liveState(){if(run&&arc)return{m:"arc",k:arc.k,W,H,n:arc.n,px:arc.px,bx:arc.bx,by:arc.by,sk:S.skin,it:arc.items.map(o=>({x:o.x,y:o.y,w:o.w||0,b:!!o.bomb}))};
+function liveState(){if(run&&arc&&(arc.k=="isle"||arc.k=="job"))return{m:"menu",v:arc.k=="isle"?"playing an island level":"doing a city job"};if(run&&arc)return{m:"arc",k:arc.k,W,H,n:arc.n,px:arc.px,bx:arc.bx,by:arc.by,sk:S.skin,it:arc.items.map(o=>({x:o.x,y:o.y,w:o.w||0,b:!!o.bomb}))};
  if(run)return{m:"run",W,H,x,y,n:score,sk:S.skin,gap:Math.max(31,40-lv(score)),l:lines.map(l=>({y:l.y,h:l.h,gone:!!l.gone,ice:!!l.ice,cr:!!l.cr,st:l.st==null?null:l.st}))};
  return{m:"menu",v:view}}
 function listenWatch(){unsubW?.();watchedTill=0;sentJ="";unsubW=db.collection("watch").doc(S.uid).onSnapshot(d=>{if(d.exists&&Math.abs(Date.now()-d.data().at)<60000)watchedTill=Date.now()+12000},()=>{})}
@@ -324,7 +330,7 @@ function watchDraw(){const c=$("wc"),t=$("wt");if(!c||!t||!wid)return;const f=wf
 const watchHTML=()=>`<h2>👀 ${esc(wname)}</h2><p id="wt">Connecting…</p><canvas id="wc" style="display:none;position:static;width:auto;height:auto;max-width:86%;max-height:52vh;margin:0 auto;border:2px solid var(--ln);border-radius:14px"></canvas><p><button data-a="wlist">Back</button></p>`;
 const wlistHTML=()=>`<h2>👀 Watch players</h2>`+(!navigator.onLine?"<p>📶 No internet</p>":people===null?"<p>Loading…</p>":typeof people=="string"?`<p>${people}</p>`:people.filter(u=>u.id!==S.uid).map(u=>`<p><button data-a="watch:${esc(u.id).replace(/"/g,"&quot;")}" style="width:80%">${esc(u.name||"Player")}</button></p>`).join("")||"<p>No other players yet.</p>")+`<button data-a="admin">Back</button>`;
 // one clear message for everybody when something needs the internet
-const NEEDS_NET=/^(vs|world|today|arcboard|users|send|gsend|mmsg|mbig|announce|wlist|watch|chat|csend|ctoggle|cdel|suggest|ssend|stoggle|slist|sdel|challenge|guess|reset|uname)(:|$)/;
+const NEEDS_NET=/^(towns|ghist|wsw|vs|world|today|arcboard|users|send|gsend|mmsg|mbig|announce|wlist|watch|chat|csend|ctoggle|cdel|suggest|ssend|stoggle|slist|sdel|challenge|guess|reset|uname)(:|$)/;
 const noNet=()=>toast("📶 No internet");
 {const e=$("toast");let from=null,dx=0,dy=0;
  const move=(x,y,o)=>{e.style.transform=`translate(calc(-50% + ${x}px),${y}px)`;e.style.opacity=o};
@@ -408,18 +414,204 @@ function adminSend(a){const to=$("gto")?.value||gto,done=t=>{amsg=t;if((view=="a
 // 📖 admin: every item in the game and how players get it (built from the real lists, so it stays right)
 function catalogHTML(){const line_=(icon,name,how)=>`<div class="row" style="justify-content:flex-start;padding:6px 10px;text-align:left"><span style="min-width:30px">${icon}</span><span><b>${name}</b><br><small>${how}</small></span></div>`,buy=n=>n?n+" 🪙":"Free",dot=c=>`<i class="dot" style="background:${c}"></i>`;
  const ball=(k,i)=>{const boss={10:3,11:4,12:5,13:6,14:7}[i];return line_(dot(DOT[i]||k[1]),k[0],(boss!==undefined?"Beat the "+BOTS[boss][0]+" bot":buy(k[2]))+(i==5?" · or the code b-is-best":"")+` · +${BONUS[i].toFixed(1)}x speed`)};
- return `<h2>📖 All items</h2><p><small>You can also give balls and trails from Users → Gift.</small></p><h3>⚪ Balls (${SK.length})</h3>${SK.map(ball).join("")}<h3>✨ Trails (${TR.length-1})</h3>${TR.map((t,i)=>i?line_(dot(t[2]=="rain"?DOT[6]:t[2]),t[0],buy(t[1])+" in Style → Trails"):"").join("")}<h3>🌈 Themes (${TH.length})</h3>${TH.map(t=>line_(dot(t[2]||DOT[6]),t[0],buy(t[1])+" in Style → Themes")).join("")}<h3>🛡️ Shields and potions</h3>${line_("🛡️","Shield","500 🪙 in Items, or the free daily gift. Holds 3")}${Object.values(ITEMS).map(([n,how])=>line_(n.split(" ")[0],n.slice(n.indexOf(" ")+1),how+". Shop opens for 10 minutes after you beat a special level (200 lines); 1000 🪙 each")).join("")}<h3>🏅 Badges (${BG.length})</h3>${BG.map(b=>line_(b[1],b[2],"Earned by doing it")).join("")}<p><button data-a="admin">Back</button></p>`}
+ return `<h2>📖 All items</h2><p><small>You can also give balls and trails from Users → Gift.</small></p><h3>⚪ Balls (${SK.length})</h3>${SK.map(ball).join("")}<h3>✨ Trails (${TR.length-1})</h3>${TR.map((t,i)=>i?line_(dot(t[2]=="rain"?DOT[6]:t[2]),t[0],t[1]<0?(i==13?"City goal: 40 people":"Island star shop"):buy(t[1])+" in Style → Trails"):"").join("")}<h3>🌈 Themes (${TH.length})</h3>${TH.map(t=>line_(dot(t[2]||DOT[6]),t[0],buy(t[1])+" in Style → Themes")).join("")}<h3>🛡️ Shields and potions</h3>${line_("🛡️","Shield","500 🪙 in Items, or the free daily gift. Holds 3")}${Object.values(ITEMS).map(([n,how])=>line_(n.split(" ")[0],n.slice(n.indexOf(" ")+1),how+". Shop opens for 10 minutes after you beat a special level (200 lines); 1000 🪙 each")).join("")}<h3>🏅 Badges (${BG.length})</h3>${BG.map(b=>line_(b[1],b[2],"Earned by doing it")).join("")}<p><button data-a="admin">Back</button></p>`}
 // 📢 an announcement looks like a "What's new" pop-up, with the admin's own title, words and button
 const announceCard=(title,text,btn)=>`<h2 style="overflow-wrap:anywhere">${esc(title)}</h2>${String(text).split("\n").filter(l=>l.trim()).map(l=>`<p style="overflow-wrap:anywhere">${esc(l)}</p>`).join("")}<button data-p="ok">${esc(btn||"Got it")}</button>`;
 const announceHTML=()=>`<h2>📢 Announcement</h2><p>Send to<br><select id="gto" aria-label="Send to"><option value="all">Everyone</option>${peopleOpts()}</select></p><p><input id="atitle" maxlength="60" value="✨ What's new" aria-label="Title" placeholder="Title"></p><p><textarea id="gmsg" maxlength="1000" placeholder="One thing per line" aria-label="Announcement" style="min-height:160px"></textarea></p><p><input id="abtnt" maxlength="24" value="Got it" aria-label="Button words" placeholder="Button words"></p><p>${abtn("apreview","👁️ Preview")} ${abtn("mbig","📢 Send")}</p><p>${amsg}</p><button data-a="atab:msgs">Back</button>`;
+// ===== 🌍 New Worlds: 🏝️ Island Adventure and 🏙️ Slider City. Same username, coins, balls and trails. =====
+const ISLES=[
+ {i:"🏖️",n:"Coconut Beach",sky:["#5fd0ff","#ffe7a8"],row:"#b5793c",rock:"🥥",boss:"🦀",tip:"Slide to the gaps"},
+ {i:"🌴",n:"Jungle Isle",sky:["#0f5c38","#8fd36b"],row:"#6b4a24",rock:"🥥",boss:"🦍",tip:"The gaps move"},
+ {i:"🧊",n:"Frost Isle",sky:["#1d4e89","#d8f4ff"],row:"#e8fbff",rock:"❄️",boss:"🐧",tip:"The gaps are smaller"},
+ {i:"🌋",n:"Volcano Isle",sky:["#2a0d05","#ff7a2a"],row:"#5b4540",rock:"🪨",boss:"🐲",tip:"Dodge the falling rocks"},
+ {i:"☁️",n:"Sky Isle",sky:["#6aa8ff","#ffffff"],row:"#ffffff",rock:"⚡",boss:"🦅",tip:"The wind pushes you"},
+ {i:"🏴‍☠️",n:"Pirate Cove",sky:["#14213d","#3f6f8f"],row:"#8a5a2b",rock:"💣",boss:"🐙",tip:"Wind and cannonballs"}];
+const LEVELS=ISLES.length*5,WORLDV=["worlds","island","ipause","iend","city","lot","towns","visit","jend"];
+const isl=()=>{const v=S.isl&&typeof S.isl=="object"?S.isl:(S.isl={});v.stars=v.stars||{};v.open=v.open||0;v.bonus=v.bonus||0;v.spent=v.spent||0;v.trophies=v.trophies||[];v.reset=v.reset||0;return v};
+const starsWon=()=>Object.values(isl().stars).reduce((a,b)=>a+b,0),starsLeft=()=>Math.max(0,starsWon()+isl().bonus-isl().spent);
+const unlocked=i=>i==0||i<isl().open||(isl().stars[i-1]||0)>0||(isl().stars[i]||0)>0;
+const levelName=i=>`${ISLES[Math.floor(i/5)].n} ${i%5==4?"· Boss":"· "+(i%5+1)}`;
+let wheld=null,iLast=null,jLast=null,wmsg="",lotSel=0,armed="",towns=null,visit=null,islOn=true,cityOn=true,unsubIs,unsubCi;
+
+// ---- island levels ----
+const goalFor=i=>{const s=Math.floor(i/5);return i%5==4?18+s*2:8+(i%5)*2+s*2};
+function isleRow(a,py){a.made++;const g2=Math.max(31,48-a.isle*2-(a.i%5)),h=g2+8+Math.random()*Math.max(1,W-2*g2-16);
+ const moving=a.isle>=1&&a.made>1&&Math.random()<.4,shell=a.made<=a.goal&&(a.made%3==0||Math.random()<.25);if(shell)a.total++;
+ return{y:py,h,g:g2,m:moving?(Math.random()<.5?-1:1)*(30+a.isle*7):0,s:shell?24+Math.random()*(W-48):null}}
+function isleStart(i){if(!(i>=0&&i<LEVELS)||!unlocked(i))return;size();wheld=null;
+ const s=Math.floor(i/5),to=18+$("sl").value/1000*(W-36);
+ arc={k:"isle",i,isle:s,boss:i%5==4,goal:goalFor(i),n:0,made:0,hearts:3,shells:0,total:0,safe:0,t:0,gt:2.2,drops:[],rows:[],trail:[],px:to,by:H*.25,coins:0,flash:0};
+ for(let r=0;r<6;r++)arc.rows.push(isleRow(arc,H*.55+r*130));arcShow()}
+function isleStep(dt){const a=arc,R=18;a.t+=dt;
+ const wind=a.isle>=4?Math.sin(a.t*.9)*36:0,to=Math.max(R,Math.min(W-R,R+$("sl").value/1000*(W-2*R)+wind));
+ a.px+=Math.max(-900*dt,Math.min(900*dt,to-a.px));a.flash-=dt;a.safe-=dt;
+ if(a.wait>0){a.wait-=dt;return}
+ const rise=80+a.isle*13+(a.i%5)*5;let ny=a.by+420*dt;
+ for(const l of a.rows){const was=l.y;l.y-=rise*dt;if(l.m){l.h+=l.m*dt;if(l.h<l.g+4){l.h=l.g+4;l.m=Math.abs(l.m)}if(l.h>W-l.g-4){l.h=W-l.g-4;l.m=-Math.abs(l.m)}}
+  if(a.by+R<=was+1&&ny+R>=l.y&&Math.abs(a.px-l.h)>l.g-12)ny=l.y-R}
+ a.by=ny;
+ for(const l of a.rows){if(!l.done&&a.by-R>l.y+8){l.done=true;a.n++;snd(520);hud()}
+  if(l.s!=null&&Math.hypot(a.px-l.s,a.by-(l.y-16))<R+14){l.s=null;a.shells++;snd(880,1320);hud()}}
+ const d=a.by-H*.7;if(d>0){a.by-=d;for(const l of a.rows)l.y-=d}
+ a.rows=a.rows.filter(l=>l.y>-40);while(!a.rows.length||a.rows[a.rows.length-1].y<H+40)a.rows.push(isleRow(a,a.rows.length?a.rows[a.rows.length-1].y+130:H+40));
+ // falling things show a warning first, so there is always time to move
+ if((a.isle==3||a.isle==5||a.boss)&&(a.gt-=dt)<=0){a.gt=(a.boss?1.5:2.4)-a.isle*.08;a.drops.push({x:Math.random()<.5?a.px:R+Math.random()*(W-2*R),y:-16,warn:.8,v:170+a.isle*10})}
+ for(const o of a.drops){if(o.warn>0){o.warn-=dt;continue}o.y+=o.v*dt;
+  if(a.safe<=0&&Math.hypot(o.x-a.px,o.y-a.by)<R+13){a.hearts--;a.safe=1.5;a.flash=.25;o.y=H+99;snd(196,147);hud()}}
+ a.drops=a.drops.filter(o=>o.y<H+40);
+ a.trail.push({x:a.px,y:a.by});if(a.trail.length>14)a.trail.shift();for(const t of a.trail)t.y-=rise*dt;
+ if(a.n>=a.goal)return isleEnd(true);
+ if(a.by<-R||a.hearts<=0)isleEnd(false)}
+function isleEnd(win){const a=arc,v=isl();run=false;arc=null;
+ const stars=win?1+(a.hearts==3?1:0)+(a.shells>=Math.ceil(a.total*.6)?1:0):0,first=win&&!v.stars[a.i];
+ let pay=a.shells*(on("money")?2:1);if(first)pay+=(a.isle+1)*40+(a.boss?(a.isle+1)*150:0);
+ S.coins+=pay;if(stars>(v.stars[a.i]||0))v.stars[a.i]=stars;
+ if(win&&a.boss&&!v.trophies.includes(a.isle))v.trophies.push(a.isle);
+ iLast={i:a.i,win,stars,pay,shells:a.shells,total:a.total,why:a.hearts<=0?"You ran out of hearts":"You got pushed off the top"};
+ snd(...win?[523,659,784,1046]:[330,247,165]);view="iend";save();menu()}
+function isleBall(px,py){const ox=x,oy=y,ot=trail;x=px;y=py;trail=arc.trail;if(S.tr&&TR[S.tr])drawTrail();ball();g.fillStyle="#fff8";g.beginPath();g.arc(x-6,y-6,5,0,7);g.fill();x=ox;y=oy;trail=ot}
+function islePaint(){const a=arc,I=ISLES[a.isle],f=g.createLinearGradient(0,0,0,H);g.save();g.textAlign="center";g.textBaseline="middle";
+ f.addColorStop(0,I.sky[0]);f.addColorStop(1,I.sky[1]);g.fillStyle=f;g.fillRect(0,0,W,H);
+ if(a.boss){g.font="64px system-ui";g.fillText(I.boss,W/2+Math.sin(a.t)*W*.3,56)}
+ for(const l of a.rows){g.fillStyle="#0005";g.fillRect(0,l.y+3,l.h-l.g,12);g.fillRect(l.h+l.g,l.y+3,W-l.h-l.g,12);g.fillStyle=I.row;g.fillRect(0,l.y,l.h-l.g,12);g.fillRect(l.h+l.g,l.y,W-l.h-l.g,12);
+  if(l.s!=null){g.font="24px system-ui";g.fillStyle="#fff";g.fillText("🐚",l.s,l.y-16)}}
+ g.fillStyle="#fff";for(const o of a.drops){g.font="26px system-ui";if(o.warn>0){if(Math.floor(o.warn*10)%2)g.fillText("⚠️",o.x,58+(a.boss?44:0))}else g.fillText(I.rock,o.x,o.y)}
+ if(!(a.safe>0&&Math.floor(a.safe*10)%2))isleBall(a.px,a.by);
+ if(a.isle>=4){g.font="bold 18px system-ui";g.fillStyle="#123";g.fillText(Math.sin(a.t*.9)>0?"💨 →":"← 💨",W/2,H-18)}
+ if(a.flash>0){g.fillStyle="#ff2a2a55";g.fillRect(0,0,W,H)}
+ if(a.wait>0){g.fillStyle="#0009";g.fillRect(0,H*.38,W,78);g.fillStyle="#fff";g.font="bold 24px system-ui";g.fillText(levelName(a.i),W/2,H*.38+25);g.font="16px system-ui";g.fillText(I.tip+" · pass "+a.goal+" rows",W/2,H*.38+55)}
+ g.restore()}
+const isleHud=()=>{$("sc").textContent=ISLES[arc.isle].i+" "+arc.n+"/"+arc.goal+" · "+"❤️".repeat(Math.max(0,arc.hearts))+" · 🐚"+arc.shells};
+
+// ---- the city's job: deliver boxes for 30 seconds ----
+function jobStart(){size();wheld=null;arc={k:"job",left:30,n:0,t:0,gt:.4,items:[],px:18+$("sl").value/1000*(W-36),coins:0,flash:0};arcShow()}
+function jobStep(dt){const a=arc,to=24+$("sl").value/1000*(W-48),py=H*.82;a.px+=Math.max(-900*dt,Math.min(900*dt,to-a.px));a.flash-=dt;
+ if(a.wait>0){a.wait-=dt;return}
+ a.left-=dt;if((a.gt-=dt)<=0){a.gt=.65;const bad=Math.random()<.25;a.items.push({x:24+Math.random()*(W-48),y:-20,bad})}
+ for(const o of a.items){const was=o.y;o.y+=230*dt;if(was<py&&o.y>=py&&Math.abs(o.x-a.px)<40){o.gone=true;if(o.bad){a.left-=3;a.flash=.25;snd(196,147)}else{a.n++;snd(660)}hud()}}
+ a.items=a.items.filter(o=>!o.gone&&o.y<H+30);
+ if(Math.ceil(a.left)!=a.shown){a.shown=Math.ceil(a.left);hud()}
+ if(a.left<=0){run=false;arc=null;const pay=Math.min(150,a.n*3)*(on("money")?2:1);S.coins+=pay;jLast={n:a.n,pay};snd(523,659,784);view="jend";save();menu()}}
+function jobPaint(){const a=arc,py=H*.82;g.save();g.textAlign="center";g.textBaseline="middle";g.fillStyle="#26303f";g.fillRect(0,0,W,H);g.fillStyle="#fff3";for(let q=0;q<H;q+=50)g.fillRect(W/2-3,(q+a.t*0+(30-a.left)*120)%H,6,26);
+ g.font="30px system-ui";g.fillStyle="#fff";for(const o of a.items)g.fillText(o.bad?"🛢️":"📦",o.x,o.y);g.font="52px system-ui";g.fillText("🚚",a.px,py+6);
+ if(a.flash>0){g.fillStyle="#ff2a2a44";g.fillRect(0,0,W,H)}
+ if(a.wait>0){g.font="bold 24px system-ui";g.fillStyle="#fff";g.fillText("Catch 📦, skip 🛢️",W/2,H*.45)}g.restore()}
+const jobHud=()=>{$("sc").textContent="🚚 "+arc.n+" boxes · ⏱️ "+Math.max(0,Math.ceil(arc.left))+"s"};
+
+// ---- the city ----
+const BUILD={house:{i:"🏠",n:"House",c:150,r:3,pop:4},park:{i:"🌳",n:"Park",c:250,r:0,happy:12},shop:{i:"🏪",n:"Shop",c:400,r:8,need:4},farm:{i:"🌾",n:"Farm",c:600,r:12,need:4},school:{i:"🏫",n:"School",c:900,r:0,need:8,happy:10},arcade:{i:"🕹️",n:"Arcade",c:1500,r:25,need:12,happy:5},factory:{i:"🏭",n:"Factory",c:2500,r:50,need:12,happy:-15},tower:{i:"🏢",n:"Tower",c:6000,r:80,need:16,pop:12,max:3},stadium:{i:"🏟️",n:"Stadium",c:12000,r:140,need:40,happy:15,max:1}};
+const town=()=>{const t=S.city&&typeof S.city=="object"?S.city:(S.city={});if(!Array.isArray(t.lots))t.lots=[];t.lots=Array.from({length:12},(_,i)=>t.lots[i]&&Object.hasOwn(BUILD,t.lots[i].b)?{b:t.lots[i].b,l:Math.max(1,Math.min(3,t.lots[i].l|0))}:null);t.name=String(t.name||"");t.bank=Math.max(0,Number(t.bank)||0);t.t=Number(t.t)||Date.now();t.goals=t.goals||[];t.reset=t.reset||0;return t};
+function cityStats(lots){let pop=0,happy=60,rent=0,count=0;for(const q of lots)if(q){const b=BUILD[q.b];count++;pop+=(b.pop||0)*q.l;happy+=(b.happy||0)*q.l;rent+=b.r*q.l}
+ happy=Math.max(0,Math.min(100,happy));return{pop,happy,count,rate:Math.round(rent*(.5+happy/100))}}
+// rent builds up while you're away, for up to 8 hours
+function cityRent(){const t=town(),{rate}=cityStats(t.lots),now=Date.now(),hours=Math.max(0,Math.min(8,(now-t.t)/36e5));t.bank=Math.min(t.bank+rate*hours,Math.max(t.bank,rate*8));t.t=now;return t}
+const upCost=q=>Math.round(BUILD[q.b].c*q.l*1.5);
+const GOALS=[["first","Build your first place",s=>s.count>=1,100],["pop8","8 people live here",s=>s.pop>=8,200],["six","Build 6 places",s=>s.count>=6,500],["pop24","24 people live here",s=>s.pop>=24,800],["joy","Happiness 100",s=>s.happy>=100,500],["full","Fill all 12 lots",s=>s.count>=12,2000],["pop40","40 people · 🎆 Fireworks trail",s=>s.pop>=40,1500]];
+const packTown=()=>{const t=town();return JSON.stringify({n:t.name,l:t.lots.map(q=>q?[q.b,q.l]:0)})};
+function unpackTown(text){try{const v=JSON.parse(text);return{name:clean(v.n).slice(0,16),lots:Array.from({length:12},(_,i)=>{const q=v.l?.[i];return q&&Object.hasOwn(BUILD,q[0])?{b:q[0],l:Math.max(1,Math.min(3,q[1]|0))}:null})}}catch(e){return null}}
+// other players see your town from your score entry (no new Firebase rule needed)
+function shareTown(){if(!db||!S.uid||S.guest)return;const doc=db.collection("scores").doc(S.uid),d={name:String(S.user).slice(0,20),town:packTown()};if(S.best[0])d.lines=S.best[0];
+ Promise.resolve().then(()=>doc.set(d,{merge:true})).catch(()=>{if(d.lines===undefined)doc.set({...d,lines:0},{merge:true}).catch(()=>{})})}
+function loadTowns(){towns=null;view="towns";menu();Promise.resolve().then(()=>db.collection("scores").get()).then(q=>{towns=q.docs.map(d=>{const v=d.data(),t=v.town&&unpackTown(v.town);return t&&t.lots.some(Boolean)&&{id:d.id,who:clean(v.name),...t}}).filter(Boolean).sort((p,q)=>cityStats(q.lots).pop-cityStats(p.lots).pop)}).catch(e=>{towns="Couldn't load: "+clean(e.code||"you need internet")}).then(()=>{if(view=="towns"&&!run)menu()})}
+const lotsGrid=(lots,mine)=>`<div class="lots">${lots.map((q,i)=>`<button ${mine?`data-a="lot:${i}"`:"disabled"} class="lot">${q?`<span>${BUILD[q.b].i}</span><small>${"⭐".repeat(q.l)}</small>`:"<span>➕</span>"}</button>`).join("")}</div>`;
+
+// ---- island shop: spend ⭐ ----
+const ISHOP=[["shield","🛡️ Shield",5],["potion","💰 2x money potion",8],["coins","🪙 500 coins",6],["11","🌴 Palms trail",15],["12","🐚 Shells trail",30]];
+const ownsShop=k=>+k?S.trs.includes(+k):false,fullShop=k=>k=="shield"&&(S.inv.shield||0)>=3;
+
+// ---- screens ----
+const closed=name=>`<p>🔒 ${name} is closed by the admin right now.</p>`;
+const wbtn=(a,t,dis,extra="")=>`<button data-a="${a}" ${dis?"disabled":""} style="margin:3px;${extra}">${t}</button>`;
+const card=(a,icon,title,sub)=>`<button data-a="${a}" class="wcard"><span>${icon}</span><b>${title}</b><small>${sub}</small></button>`;
+function worldsPage(){
+ if(view=="worlds"){const s=cityStats(town().lots);return `<h2>🌍 New Worlds</h2><p><small>Same username, coins, balls and trails</small></p>${card("island","🏝️","Island Adventure",`⭐ ${starsWon()}/${LEVELS*3} stars`)}${card("city","🏙️","Slider City",`👥 ${s.pop} people · 🪙 ${s.rate}/hour`)}<p>${wbtn("home","Back")}</p>`}
+ if(view=="island"){const v=isl(),head=`<h2>🏝️ Island Adventure</h2><p><b>⭐ ${starsLeft()}</b> to spend · 🪙 ${S.coins}</p>`;if(!islOn&&!S.adm)return head+closed("The island")+wbtn("worlds","Back");
+  return head+ISLES.map((I,s)=>{const open=unlocked(s*5);return `<div class="isle" style="background:linear-gradient(135deg,${I.sky[0]},${I.sky[1]})"><b>${I.i} ${I.n}${v.trophies.includes(s)?" 🏆":""}</b><div>${[0,1,2,3,4].map(k=>{const i=s*5+k,n=v.stars[i]||0;return `<button data-a="il:${i}" ${unlocked(i)?"":"disabled"}>${unlocked(i)?k==4?I.boss:k+1:"🔒"}<small>${n?"★".repeat(n):"&nbsp;"}</small></button>`}).join("")}</div>${open?`<small>${I.tip}</small>`:`<small>Beat the island before it</small>`}</div>`}).join("")
+   +`<h3>⭐ Star shop</h3>${ISHOP.map(([k,n,c])=>row(n,wbtn("ibuy:"+k,ownsShop(k)?"Owned":c+" ⭐",ownsShop(k)||fullShop(k)||starsLeft()<c))).join("")}<p><small>${wmsg}</small></p><p>${wbtn("worlds","Back")}</p>`}
+ if(view=="ipause")return `<h2>⏸ Paused</h2><p>${wheld?.k=="job"?"🚚 Delivery":levelName(wheld?.i||0)}</p><p>${wbtn("wgo","▶ Keep playing")}</p><p>${wbtn(wheld?.k=="job"?"city":"island","Quit")}</p>`;
+ if(view=="iend"&&iLast){const l=iLast,next=l.i+1;return `<h2>${l.win?"🎉 Level clear!":"Try again"}</h2><p>${levelName(l.i)}</p><p style="font-size:34px">${"★".repeat(l.stars)}${"☆".repeat(3-l.stars)}</p><p>${l.win?"":l.why+"<br>"}🐚 ${l.shells}/${l.total} · +${l.pay} 🪙</p>${l.win?"<p><small>★ finish · ★ keep all hearts · ★ grab most shells</small></p>":""}<p>${l.win&&next<LEVELS?wbtn("il:"+next,"▶ Next level"):""}${wbtn("il:"+l.i,"🔁 Play again")}${wbtn("island","Map")}</p>`}
+ if(view=="city"){const t=cityRent(),s=cityStats(t.lots),head=`<h2>🏙️ ${esc(t.name||"Slider City")}</h2>`;if(!cityOn&&!S.adm)return head+closed("The city")+wbtn("worlds","Back");
+  return head+`<p><b>👥 ${s.pop}</b> · 😊 ${s.happy} · 🪙 ${s.rate}/hour<br><small>You have ${S.coins} 🪙</small></p><p>${wbtn("collect",`💰 Collect ${Math.floor(t.bank)} 🪙`,t.bank<1)}</p>${lotsGrid(t.lots,true)}<p>${wbtn("job","🚚 Delivery job")}${S.guest?"":wbtn("towns","👀 Visit towns")}</p><h3>🎯 City goals</h3>${GOALS.map(([id,text,fn,pay])=>row(`${text}<br><small>+${pay} 🪙</small>`,wbtn("goal:"+id,t.goals.includes(id)?"✅":"Claim",t.goals.includes(id)||!fn(s)))).join("")}<p><input id="tname" maxlength="16" placeholder="Town name" aria-label="Town name" value="${esc(t.name)}"><br>${wbtn("tname","Save name")}</p><p><small>${wmsg}</small></p><p>${wbtn("worlds","Back")}</p>`}
+ if(view=="lot"){const t=cityRent(),q=t.lots[lotSel],s=cityStats(t.lots),head=`<h2>Lot ${lotSel+1}</h2><p>You have ${S.coins} 🪙 · 👥 ${s.pop}</p>`;
+  if(q){const b=BUILD[q.b];return head+`<p style="font-size:64px;margin:0">${b.i}</p><p><b>${b.n}</b> ${"⭐".repeat(q.l)}<br><small>${b.r?"🪙 "+b.r*q.l+"/hour ":""}${b.pop?"👥 "+b.pop*q.l+" ":""}${b.happy?"😊 "+(b.happy>0?"+":"")+b.happy*q.l:""}</small></p><p>${q.l<3?wbtn("up",`⬆️ Upgrade ${upCost(q)} 🪙`,S.coins<upCost(q)):"<b>Top level!</b>"}</p><p>${wbtn("bulldoze",armed=="bulldoze"?"Tap again to remove":`🚜 Remove (+${Math.floor(b.c/2)} 🪙)`,false,"background:#ff3b30;color:#fff")}</p><p>${wbtn("city","Back")}</p>`}
+  return head+Object.entries(BUILD).map(([k,b])=>{const have=t.lots.filter(z=>z?.b==k).length,locked=(b.need||0)>s.pop,maxed=b.max&&have>=b.max;return row(`${b.i} ${b.n}<br><small>${locked?"Needs "+b.need+" people":maxed?"Only "+b.max:[b.r?"🪙 "+b.r+"/h":"",b.pop?"👥 "+b.pop:"",b.happy?"😊 "+(b.happy>0?"+":"")+b.happy:""].filter(Boolean).join(" · ")}</small>`,wbtn("build:"+k,b.c+" 🪙",locked||maxed||S.coins<b.c))}).join("")+`<p>${wbtn("city","Back")}</p>`}
+ if(view=="towns")return `<h2>👀 Towns</h2>`+(towns===null?"<p>Loading…</p>":typeof towns=="string"?`<p>${towns}</p>`:towns.length?towns.map((t,i)=>row(`${esc(t.name||"Town")}<br><small>${esc(t.who)} · 👥 ${cityStats(t.lots).pop}</small>`,wbtn("visit:"+i,"Visit"))).join(""):"<p>No towns yet. Build something!</p>")+`<p>${wbtn("city","Back")}</p>`;
+ if(view=="visit"&&visit){const s=cityStats(visit.lots);return `<h2>🏙️ ${esc(visit.name||"Town")}</h2><p>${esc(visit.who)}'s town · 👥 ${s.pop} · 😊 ${s.happy}</p>${lotsGrid(visit.lots,false)}<p>${wbtn("towns","Back")}</p>`}
+ if(view=="jend"&&jLast)return `<h2>🚚 Done!</h2><p>${jLast.n} boxes · +${jLast.pay} 🪙</p><p>${wbtn("job","🔁 Again")}${wbtn("city","City")}</p>`;
+ view="worlds";return worldsPage()}
+function worldsAct(a){const[c,k]=a.split(":"),i=+k,go=v=>{view=v;wmsg="";armed="";menu();return true};
+ if(c=="worlds"||c=="island")return go(c);
+ if(c=="city")return go("city");
+ if(c=="il"){if(islOn||S.adm)isleStart(i);return true}
+ if(c=="wgo"){if(wheld){arc=wheld;wheld=null;arcShow()}return true}
+ if(c=="job"){if(cityOn||S.adm)jobStart();return true}
+ if(c=="ibuy"){const it=ISHOP.find(z=>z[0]==k);if(!it||!(islOn||S.adm)||starsLeft()<it[2]||ownsShop(k)||fullShop(k))return true;isl().spent+=it[2];
+  if(k=="shield")S.inv.shield=(S.inv.shield||0)+1;else if(k=="potion")S.inv.money=(S.inv.money||0)+1;else if(k=="coins")S.coins+=500;else S.trs=[...(S.trs||[0]),+k];
+  wmsg="You got "+it[1]+"!";snd(660,880,1100);save();menu();return true}
+ if(c=="lot"){lotSel=i;return go("lot")}
+ if(c=="build"||c=="up"||c=="bulldoze"){if(!(cityOn||S.adm))return true;const t=cityRent(),q=t.lots[lotSel];
+  if(c=="build"){const b=Object.hasOwn(BUILD,k)&&BUILD[k];if(!b||q||S.coins<b.c||(b.need||0)>cityStats(t.lots).pop||b.max&&t.lots.filter(z=>z?.b==k).length>=b.max)return true;S.coins-=b.c;t.lots[lotSel]={b:k,l:1};snd(523,784);view="city"}
+  else if(c=="up"){if(!q||q.l>=3||S.coins<upCost(q))return true;S.coins-=upCost(q);q.l++;snd(523,784,1046)}
+  else{if(!q)return true;if(armed!="bulldoze"){armed="bulldoze";menu();return true}S.coins+=Math.floor(BUILD[q.b].c/2);t.lots[lotSel]=null;view="city"}
+  armed="";save();shareTown();menu();return true}
+ if(c=="collect"){if(!(cityOn||S.adm))return true;const t=cityRent(),pay=Math.floor(t.bank);if(pay>0){t.bank-=pay;S.coins+=pay*(on("money")?2:1);snd(880,1320);save()}menu();return true}
+ if(c=="goal"){const t=cityRent(),goal=GOALS.find(z=>z[0]==k);if(goal&&(cityOn||S.adm)&&!t.goals.includes(k)&&goal[2](cityStats(t.lots))){t.goals.push(k);S.coins+=goal[3];if(k=="pop40"&&!S.trs.includes(13))S.trs=[...S.trs,13];snd(660,880,1100);save();menu()}return true}
+ if(c=="tname"){town().name=clean($("tname").value).trim().slice(0,16);wmsg="Name saved";save();shareTown();menu();return true}
+ if(c=="towns"){if(db&&!S.guest)loadTowns();return true}
+ if(c=="visit"){if(Array.isArray(towns)&&towns[i]){visit=towns[i];go("visit")}return true}
+ return false}
+
+// ---- the admin's two extra tabs. They only change the island and the city. ----
+const whoRow=()=>`<p>Who?<br><select id="gto" aria-label="Who"><option value="me">Me</option><option value="all">All players</option>${Array.isArray(people)?people.filter(u=>u.id!==S.uid).map(u=>`<option value="${att(u.id)}">${esc(u.name||"Player")}</option>`).join(""):""}</select></p>`;
+const openRow=(a,on,label)=>`<div class="row" style="padding:8px 10px"><span>${label}</span><span>${abtn(a,on?"OPEN":"CLOSED",on?"background:#34c759;color:#000":"opacity:.65")}</span></div>`;
+const islTab=()=>`${openRow("wsw:island",islOn,"🏝️ Island for players")}${whoRow()}<p><input id="nstar" inputmode="numeric" maxlength="3" placeholder="How many stars?" aria-label="Stars"><br>${abtn("agive:stars","⭐ Give stars")}</p><p><select id="gun" aria-label="Unlock"><option value="">Unlock up to…</option>${ISLES.map((I,s)=>`<option value="${s*5+1}">${I.n}</option>`).join("")}<option value="${LEVELS}">Every level</option></select> ${abtn("agive:open","🔓 Unlock")}</p><p>${abtn("agive:ireset",armed=="ireset"?"Tap again to reset":"♻️ Reset island","background:#ff3b30;color:#fff")}</p><p>${amsg}</p>`;
+const cityTab=()=>`${openRow("wsw:city",cityOn,"🏙️ City for players")}${whoRow()}<p><input id="ncash" inputmode="numeric" maxlength="7" placeholder="City money" aria-label="City money"><br>${abtn("agive:cash","💰 Put in city bank")}</p><p><select id="gbl" aria-label="Building"><option value="">Free building…</option>${Object.entries(BUILD).map(([k,b])=>`<option value="${k}">${b.i} ${b.n}</option>`).join("")}</select> ${abtn("agive:build","🏗️ Give")}</p><p>${abtn("towns","👀 See towns")} ${abtn("agive:creset",armed=="creset"?"Tap again to reset":"♻️ Reset city","background:#ff3b30;color:#fff")}</p><p>${amsg}</p>`;
+function applyIsl(d,got){let v=isl();
+ if(d.reset){S.isl={reset:Date.now()};isl();got.push("a fresh island");return}
+ if(Number.isInteger(d.stars)&&d.stars>0&&d.stars<=999){v.bonus+=d.stars;got.push(d.stars+" ⭐")}
+ if(Number.isInteger(d.open)&&d.open>0&&d.open<=LEVELS&&d.open>v.open){v.open=d.open;got.push("new island levels")}}
+function applyCity(d,got){if(d.reset){S.city={reset:Date.now()};town();got.push("a fresh city");shareTown();return}
+ if(Number.isInteger(d.cash)&&d.cash>0&&d.cash<=9999999){cityRent().bank+=d.cash;got.push(d.cash+" 🪙 in your city bank")}
+ if(typeof d.build=="string"&&Object.hasOwn(BUILD,d.build)){const t=cityRent(),b=BUILD[d.build],n=t.lots.indexOf(null);if(n>=0&&!(b.max&&t.lots.filter(z=>z?.b==d.build).length>=b.max)){t.lots[n]={b:d.build,l:1};got.push("a free "+b.n);shareTown()}else{S.coins+=b.c;got.push(b.c+" 🪙 (no room for a "+b.n+")")}}}
+function worldsAdmin(a){if(!S.adm)return true;const[c,k]=a.split(":"),done=t=>{amsg=t;if(view=="admin"&&!run)menu()};
+ if(c=="wsw"){if(!db)return done("You need internet for this"),true;const now=k=="island"?islOn:cityOn;Promise.resolve().then(()=>db.collection("config").doc(k).set({on:!now})).then(()=>{if(k=="island")islOn=!now;else cityOn=!now;done(now?"Closed":"Open")}).catch(e=>done(e.code=="permission-denied"?"Firebase said no. Log in with your admin email.":"Couldn't change it. Try again."));return true}
+ const to=$("gto")?.value||gto,kind=k=="ireset"||k=="stars"||k=="open"?"isl":"city";let d;
+ if(k=="stars"){const n=Math.floor(Number($("nstar").value));if(!(n>0&&n<=999))return done("Type a number from 1 to 999"),true;d={stars:n}}
+ else if(k=="open"){const n=Number($("gun").value);if(!n)return done("Pick how far to unlock"),true;d={open:n}}
+ else if(k=="cash"){const n=Math.floor(Number($("ncash").value));if(!(n>0&&n<=9999999))return done("Type a number from 1 to 9999999"),true;d={cash:n}}
+ else if(k=="build"){const b=$("gbl").value;if(!b)return done("Pick a building"),true;d={build:b}}
+ else{if(armed!=k){armed=k;return done("This erases progress. Tap the red button again."),true}armed="";d={reset:true}}
+ if(to=="me"){const got=[];kind=="isl"?applyIsl(d,got):applyCity(d,got);save();hud();return done(got.length?"Done: "+got.join(", "):"Nothing to change"),true}
+ if(!db||!navigator.onLine)return done("You need internet for this"),true;done("Sending…");
+ Promise.resolve().then(()=>db.collection("gifts").doc().set({to,coins:0,skin:-1,trail:0,msg:"",[kind]:d,at:Date.now()})).then(()=>done("Sent! They get it on their Home Screen")).catch(e=>done(e.code=="permission-denied"?"Firebase said no. Log in with your admin email.":"Couldn't send. Try again."));return true}
+function listenWorlds(){unsubIs?.();unsubCi?.();const watch=(id,set)=>db.collection("config").doc(id).onSnapshot(d=>{set(!d.exists||d.data().on!==false);if(!run&&(WORLDV.includes(view)||view=="admin"))menu()},()=>{});
+ unsubIs=watch("island",v=>islOn=v);unsubCi=watch("city",v=>cityOn=v);if(S.city&&town().lots.some(Boolean))shareTown()}
+const stopWorlds=()=>{unsubIs?.();unsubCi?.();islOn=cityOn=true;towns=visit=wheld=null;sentList=null};
+
+// ---- saved messages ----
+let sentList=null;
+const when=t=>new Date(t).toLocaleDateString(undefined,{month:"short",day:"numeric"});
+function keepMessage(x){S.inbox=[{m:String(x.msg).slice(0,1000),at:Number(x.at)||Date.now(),t:x.big?String(x.title||"Announcement").slice(0,60):""},...(S.inbox||[])].slice(0,50)}
+const inboxHTML=()=>`<h2>📨 My messages</h2>`+((S.inbox||[]).length?S.inbox.map(q=>`<div class="row" style="display:block;padding:8px 10px;text-align:left;overflow-wrap:anywhere">${q.t?`<b>📢 ${esc(q.t)}</b><br>`:""}${esc(q.m)}<br><small>${when(q.at)}</small></div>`).join(""):"<p>No messages yet.</p>")+`<p><button data-a="set">Back</button></p>`;
+function sentLine(x){const who=x.to==="all"?"Everyone":(Array.isArray(people)&&people.find(u=>u.id===x.to)?.name)||"One player",what=[];
+ if(x.coins>0)what.push("+"+x.coins+" 🪙");if(x.coins<0)what.push(x.coins+" 🪙");if(SK[x.skin])what.push(SK[x.skin][0]+" ball");if(x.trail>0&&TR[x.trail])what.push(TR[x.trail][0]+" trail");if(x.all)what.push("all balls and trails");if(x.shields)what.push(x.shields+" 🛡️");
+ if(x.isl)what.push(x.isl.reset?"island reset":x.isl.stars?x.isl.stars+" ⭐":"island unlock");if(x.city)what.push(x.city.reset?"city reset":x.city.cash?x.city.cash+" 🪙 city money":"free "+clean(x.city.build));
+ return `<div class="row" style="display:block;padding:8px 10px;text-align:left;overflow-wrap:anywhere"><b>${esc(who)}</b> <small>${when(x.at)}</small>${x.title&&x.big?`<br>📢 ${esc(x.title)}`:""}${x.msg?`<br>${esc(x.msg)}`:""}${what.length?`<br><small>🎁 ${esc(what.join(", "))}</small>`:""}</div>`}
+const sentHTML=()=>`<h2>📜 Sent history</h2>`+(sentList===null?"<p>Loading…</p>":typeof sentList=="string"?`<p>${sentList}</p>`:sentList.length?sentList.map(sentLine).join(""):"<p>Nothing sent yet.</p>")+`<p><button data-a="atab:msgs">Back</button></p>`;
+function loadSent(){sentList=null;view="ghist";menu();Promise.all([loadUsers().catch(()=>{}),Promise.resolve().then(()=>db.collection("gifts").get())]).then(([,q])=>{sentList=q.docs.map(d=>d.data()).filter(x=>x.at).sort((a,b)=>b.at-a.at).slice(0,100)}).catch(e=>{sentList="Couldn't load: "+clean(e.code||"you need internet")}).then(()=>{if(view=="ghist"&&!run)menu()})}
+
 function more(a){
+ if(a.startsWith("wsw:")||a.startsWith("agive:"))return worldsAdmin(a);
+ if(worldsAct(a))return true;
+ if(a=="inbox"){view="inbox";menu();return true}
+ if(a=="ghist"){if(S.adm&&db)loadSent();return true}
  if(a=="neon"){setNeon(!preview);return true}
  if(a.startsWith("amt:")){if(S.adm){$("nm").value=a.slice(4);adraft.nm=a.slice(4)}return true}
  if(looks(a))return true;
  if(arcAct(a))return true;
  if(a=="redeem"){const q=$("nm").value.trim().toLowerCase();sha(q).then(h=>{if(h!==ADMIN)return act("redeem");S.adm=true;msg="🛠️ Admin unlocked! Check the Home Screen.";save();menu()});return true}
  if(a=="admin"||a=="users"||a.startsWith("atab:")){if(!S.adm)return true;const tab=a=="users"?"users":a.startsWith("atab:")?a.slice(5):atab;
-  if(view!="admin"||tab!=atab){gto=tab=="money"?"me":"all";adraft={};amsg=""}atab=tab;view="admin";people=Array.isArray(people)?people:null;menu();adminLoad();return true}
+  if(view!="admin"||tab!=atab){gto=tab=="money"||tab=="isle"||tab=="cty"?"me":"all";adraft={};amsg="";armed=""}atab=tab;view="admin";people=Array.isArray(people)?people:null;menu();adminLoad();return true}
  if(a=="send"||a.startsWith("agift:")){if(!S.adm)return true;gto=a=="send"?"all":a.slice(6);adraft={};amsg="";view="send";menu();adminLoad();return true}
  if(a=="gsend"||a=="gtake"||a=="addmoney"||a=="mmsg"||a=="mbig"){if(!S.adm)return true;adminSend(a);return true}
  if(a=="announce"){if(!S.adm)return true;adraft={};amsg="";view="announce";menu();adminLoad();return true}
@@ -439,7 +631,7 @@ function more(a){
  if(a.startsWith("sdel:")){if(S.adm&&db)db.collection("suggestions").doc(a.slice(5)).delete().then(()=>{if(view=="slist")loadSug()}).catch(()=>toast("Couldn't delete it"));return true}
  if(a=="gift"){if(S.gift!==today()){S.gift=today();S.coins+=150;S.inv.shield=Math.min(3,(S.inv.shield||0)+1);snd(660,880,1100);save()}menu();return true}
  if(a=="buyshield"){if(S.coins>=500&&(S.inv.shield||0)<3){S.coins-=500;S.inv.shield=(S.inv.shield||0)+1;save()}menu();return true}
- if(a.startsWith("tr:")){const i=+a.slice(3);if(!S.trs.includes(i)){if(S.coins<TR[i][1])return true;S.coins-=TR[i][1];S.trs=[...S.trs,i]}S.tr=i;checkBadges();save();menu();return true}
+ if(a.startsWith("tr:")){const i=+a.slice(3);if(!S.trs.includes(i)){if(TR[i][1]<0||S.coins<TR[i][1])return true;S.coins-=TR[i][1];S.trs=[...S.trs,i]}S.tr=i;checkBadges();save();menu();return true}
  if(a.startsWith("claim:")){const i=+a.slice(6),m=mi(),[k,n,c]=MI[i];if(m[k]>=n&&!m.got.includes(i)){m.got.push(i);S.coins+=c;snd(660,880);save()}menu();return true}
  if(a=="today"){view="today";board=null;menu();const d=today();Promise.resolve().then(()=>db.collection("daily").where("d","==",d).limit(100).get()).then(q=>{board=q.docs.map(x=>x.data()).sort((a,b)=>b.lines-a.lines).slice(0,20)}).catch(e=>{board="Couldn't load: "+clean(e.code||"error")}).then(()=>{if(view=="today"&&!run)menu()});return true}if(a=="world"){view="world";board=null;menu();db.collection("scores").orderBy("lines","desc").limit(20).get().then(q=>{board=q.docs.map(d=>d.data()).filter(t=>t.lines>0)}).catch(e=>{board="Couldn't load: "+clean(e.code||"error")}).then(()=>{if(view=="world"&&!run)menu()});return true}
  if(a=="bot"){vs=null;view="bot";menu();return true}
@@ -463,6 +655,7 @@ async function sync(u){const snap=await ref(u.uid).get();while(run)await new Pro
  if(snap.exists){const c=JSON.parse(snap.data().json);if(S.uid!==u.uid)S=Object.assign(fresh(),c);else if(c.t>S.t||c.t>bootT){const was=S;S=Object.assign(fresh(),c);
   S.best=[0,1,2,3,4].map(i=>Math.max(c.best?.[i]||0,was.best?.[i]||0)).filter(v=>v);
   if(was.daily&&(!S.daily||was.daily.d>S.daily.d||was.daily.d==S.daily.d&&was.daily.best>S.daily.best))S.daily=was.daily;
+  if(was.isl?.stars&&(was.isl.reset||0)===(c.isl?.reset||0)){const v=isl();for(const k in was.isl.stars)v.stars[k]=Math.max(v.stars[k]||0,was.isl.stars[k]);v.trophies=[...new Set([...v.trophies,...was.isl.trophies||[]])]}
   for(const k in was.ar||{})S.ar={...S.ar,[k]:Math.max(S.ar?.[k]||0,was.ar[k])}}
   bootT=Infinity}
  else if(S.uid&&S.uid!==u.uid)S=fresh();
@@ -504,7 +697,7 @@ async function logout(){if(run||!S.user)return;if(S.guest){stash();S=fresh();sco
  if(!navigator.onLine||!doc)return stay();leaving=true;
  const sent=await Promise.race([doc.set({json:JSON.stringify(S)}).then(()=>true,()=>false),new Promise(f=>setTimeout(()=>f(false),5000))]);leaving=false;
  if(!sent)return stay();if(S.uid!==old||run)return;
- doc=null;unsubIn?.();unsubG?.();unsubW?.();watchedTill=0;stopWatch();unsubCfg?.();stopChat();chatOn=false;unsubSCfg?.();sugOn=false;sugList=null;stopDots();gifts=[];unsubM?.();vs=null;invite=null;codes={};S=fresh();score=0;signup=false;note="";view="home";save();menu();if(!working&&!S.uid&&auth?.currentUser?.uid===old)auth.signOut()}
+ doc=null;unsubIn?.();unsubG?.();unsubW?.();watchedTill=0;stopWatch();unsubCfg?.();stopChat();chatOn=false;unsubSCfg?.();sugOn=false;sugList=null;stopDots();stopWorlds();gifts=[];unsubM?.();vs=null;invite=null;codes={};S=fresh();score=0;signup=false;note="";view="home";save();menu();if(!working&&!S.uid&&auth?.currentUser?.uid===old)auth.signOut()}
 if(!S.uid&&!S.guest)S.user=null;
 auth?.onAuthStateChanged(async u=>{if(working)return;
  if(u){if(!S.guest&&(!S.uid||u.uid===S.uid)){try{await sync(u);save()}catch(e){}if(!run)menu()}}
@@ -537,7 +730,7 @@ function hud(){if(arc&&run){arcHud();$("co").textContent="";return}theme(lv(scor
 function start(){endReplay();film=[];filmT=0;size();$("menu").style.display="none";$("sl").style.display="";hide();$("lo").style.display="none";$("pz").style.display="";if(!S.cur||!S.base)S.base=[...S.best];if(!S.cur)S.sp=!S.dr&&special();trail=[];score=S.cur?.score||0;earned=S.cur?.earned||0;x=$("sl").value/1000*W;y=H*.25;lines=[];for(let i=0;i<6;i++)lines.push(newLine(H*.55+i*130));if(S.cur?.lines){({x,y,lines}=S.cur)}run=true;last=performance.now();fxReset();hud();hadOn=Object.keys(ITEMS).filter(on);if(hadOn.length)toast(hadOn.map(k=>ITEMS[k][0]+" "+mins(S.boost[k])+" left").join(" · "))}
 const rank=()=>{if(score&&!S.dr)S.best=[...(S.base||S.best),score].sort((a,b)=>b-a).slice(0,5)};
 function keep(){if(arc)return;rank();if(!vs)S.cur={score,earned,x,y,lines};S.t=Date.now();try{localStorage.setItem("slider",JSON.stringify(S))}catch(e){}}
-function pause(){if(!run)return;if(arc){run=false;arcKeep(arc);held=arc;arc=null;last_=null;view="arcade";return menu()}if(vs?.bot){run=false;vs=null;S.dr=false;delete S.cur;delete S.base;save();view="bot";return menu()}if(vs){vs.forfeit=true;return over()}run=false;keep();save();view="home";menu()}
+function pause(){if(!run)return;if(arc&&(arc.k=="isle"||arc.k=="job")){run=false;wheld=arc;arc=null;view="ipause";return menu()}if(arc){run=false;arcKeep(arc);held=arc;arc=null;last_=null;view="arcade";return menu()}if(vs?.bot){run=false;vs=null;S.dr=false;delete S.cur;delete S.base;save();view="bot";return menu()}if(vs){vs.forfeit=true;return over()}run=false;keep();save();view="home";menu()}
 document.addEventListener("visibilitychange",()=>{if(document.hidden)pause()});addEventListener("pagehide",pause);
 let ticks=0;setInterval(()=>{if(run){if(vs)report(false);keep();if(++ticks%10==0)save()}},500);
 function over(){run=false;snd(330,247,165);stat("runs");S.st.best=Math.max(S.st.best,score);checkBadges();
@@ -610,7 +803,7 @@ function paint(){const box=$("wrap").getBoundingClientRect();if(Math.abs(box.wid
  if(S.tr&&TR[S.tr])drawTrail();if(preview)halo();ball();g.fillStyle="#fff8";g.beginPath();g.arc(x-6,y-6,5,0,Math.PI*2);g.fill();fxPaint();if(vs){scoreboard();if(vs.bot)botPaint(vs.bot)}}
 function loop(n){if(run){step(Math.min(.03,(n-last)/1000));last=n;paint()}requestAnimationFrame(loop)}
 const row=(a,b)=>`<div class="row"><span>${a}</span>${b}</div>`;
-function menu(){const m=$("menu");m.style.display="block";$("sl").style.display="none";$("pz").style.display="none";$("lo").style.display=S.user?"":"none";hud();
+function menu(){const m=$("menu");document.documentElement.classList.toggle("world",!!S.user&&WORLDV.includes(view));m.style.display="block";$("sl").style.display="none";$("pz").style.display="none";$("lo").style.display=S.user?"":"none";hud();
  if(!S.user){m.innerHTML=loginHTML()}
  else if(S.ask)m.innerHTML=`<h1>${S.high?"🏆 New high score!":"Run over"}</h1><p>${S.ask} lines, level ${lv(S.ask)}</p><input id="nm" maxlength="12" placeholder="Your name" aria-label="Your name"><p><button data-a="named">Save</button><button data-a="skip">Skip</button></p>`;
  else if(S.aa)m.innerHTML=arcEndHTML();
@@ -634,6 +827,9 @@ function menu(){const m=$("menu");m.style.display="block";$("sl").style.display=
  else if(view=="announce"&&S.adm){m.innerHTML=announceHTML();adminKeep()}
  else if(view=="catalog"&&S.adm)m.innerHTML=catalogHTML();
  else if(view=="send"&&S.adm){m.innerHTML=sendHTML();adminKeep()}
+ else if(WORLDV.includes(view))m.innerHTML=worldsPage();
+ else if(view=="inbox")m.innerHTML=inboxHTML();
+ else if(view=="ghist"&&S.adm)m.innerHTML=sentHTML();
  else if(HUBS.includes(view))m.innerHTML=hubHTML();
  else m.innerHTML=homeHTML()}
 $("pz").onclick=()=>pause();$("rskip").onclick=()=>endReplay();
@@ -651,6 +847,6 @@ async function cloud(){try{const at=S.t,db=await window.claude?.use("db"),u=awai
  const d=db.doc("data/users/"+await u.id()),s=await d.get();
  if(s.exists){const c=JSON.parse(s.data().json);const mix=(a,b)=>[0,1,2,3,4].map(i=>Math.max(a?.[i]||0,b?.[i]||0)).filter(v=>v);const best=mix(c.best,S.best);if(c.t>at&&!run)S=Object.assign(fresh(),c);S.best=best;if(S.base)S.base=mix(c.base||c.best,S.base);if(!run)menu()}doc=d}catch(e){}}
 addEventListener("resize",()=>{if(!run)size()});
-size();menu();autoGuest();cloud();news();if(!navigator.onLine)noNet();document.addEventListener("visibilitychange",async()=>{if(document.hidden||run)return;try{const t=await(await fetch("index.html",{cache:"no-store"})).text(),m=t.match(/id="ver">([^<]+)</);if(m&&m[1]!=="Update 40.0"&&!run)location.reload()}catch(e){}});try{navigator.serviceWorker?.register("sw.js").catch(()=>{})}catch(e){}requestAnimationFrame(loop);
+size();menu();autoGuest();cloud();news();if(!navigator.onLine)noNet();document.addEventListener("visibilitychange",async()=>{if(document.hidden||run)return;try{const t=await(await fetch("index.html",{cache:"no-store"})).text(),m=t.match(/id="ver">([^<]+)</);if(m&&m[1]!=="Update 40.1"&&!run)location.reload()}catch(e){}});try{navigator.serviceWorker?.register("sw.js").catch(()=>{})}catch(e){}requestAnimationFrame(loop);
 })();
 </script></body></html>
