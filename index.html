@@ -25,22 +25,23 @@ input#nm,input#un{font:inherit;font-size:18px;padding:11px;border-radius:12px;bo
 #menu form input{display:block;width:85%;margin:8px auto;padding:11px;font-size:18px;border:0;border-radius:12px;user-select:text;-webkit-user-select:text}
 /* Neon Arcade: the whole game's look (themes still pick the colors) */
 html.neon{--bg:#07020f;--ln:#22f3ff}
-html.neon body{color:#eafcff;font-family:ui-monospace,Menlo,Consolas,monospace}
+html.neon body{color:#eafcff}
 html.neon body,html.neon #menu{background-color:var(--bg);background-image:linear-gradient(transparent 55%,#ff2bd624),linear-gradient(90deg,#ff2bd61f 1px,transparent 1px),linear-gradient(#22f3ff1a 1px,transparent 1px);background-size:100% 100%,40px 40px,40px 40px}
 html.neon h1,html.neon h2,html.neon h3{color:#fff;text-shadow:0 0 6px var(--ln),0 0 18px var(--ln)}
-html.neon #menu h1{letter-spacing:2px;font-style:italic;text-shadow:0 0 6px #fff,0 0 16px #ff2bd6,0 0 34px #ff2bd6,3px 3px 0 #22f3ff}
-html.neon button{background:#150a2e;color:#fff;border:2px solid var(--ln);box-shadow:0 0 9px var(--ln),inset 0 0 12px #ffffff1f;text-shadow:0 0 7px var(--ln);font-weight:700}
+html.neon #menu h1{text-shadow:0 0 6px #fff,0 0 16px #ff2bd6,0 0 34px #ff2bd6,3px 3px 0 #22f3ff}
+html.neon button{background:#150a2e;color:#fff;box-shadow:inset 0 0 0 2px var(--ln),0 0 9px var(--ln),inset 0 0 12px #ffffff1f;text-shadow:0 0 7px var(--ln)}
 html.neon button:active{background:var(--ln);color:#07020f;text-shadow:none}
 html.neon button:disabled{box-shadow:none;text-shadow:none}
-html.neon .row{background:#12082acc;border:1px solid var(--ln);box-shadow:inset 0 0 12px #ffffff12}
-html.neon #menu input,html.neon #menu textarea,html.neon #menu select{background:#0d0520;color:#fff;border:2px solid var(--ln);box-shadow:0 0 7px var(--ln)}
-html.neon #hud{text-shadow:0 0 8px var(--ln);font-size:13px;white-space:nowrap}
+html.neon .row{background:#12082acc;box-shadow:inset 0 0 0 1px var(--ln),inset 0 0 12px #ffffff12}
+html.neon #menu input,html.neon #menu textarea,html.neon #menu select{background:#0d0520;color:#fff;box-shadow:inset 0 0 0 2px var(--ln),0 0 7px var(--ln)}
+html.neon #hud{text-shadow:0 0 8px var(--ln)}
 html.neon #sl::-webkit-slider-runnable-track{background:#0d0520;box-shadow:0 0 12px var(--ln)}
 html.neon #sl::-webkit-slider-thumb{background:linear-gradient(90deg,#150a2e 40%,var(--ln) 40% 60%,#150a2e 60%);box-shadow:0 0 16px var(--ln),inset 0 0 14px var(--ln)}
 html.neon #replay h1{text-shadow:0 0 8px #fff,0 0 22px #ff2bd6,0 0 40px #ff2bd6}
 html.neon #replay #rskip{background:#150a2e;color:#fff}
-html.neon #rcv{border:2px solid #22f3ff;box-shadow:0 0 14px #22f3ff}
-html.neon #toast{background:#0d0520f2;color:#fff;border:2px solid var(--ln);box-shadow:0 0 18px var(--ln)}
+html.neon #rcv{border-color:#22f3ff;box-shadow:0 0 14px #22f3ff}
+html.neon #toast{background:#0d0520f2;color:#fff;box-shadow:inset 0 0 0 2px var(--ln),0 0 18px var(--ln)}
+html.neon #menu{padding-bottom:52px}
 #unpv{display:none;position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:25;margin:0;padding:7px 12px;font-size:13px}html.neon #unpv{display:block}
 </style></head><body>
 <div id="replay"><h1 id="rtitle"></h1><canvas id="rcv" aria-label="Replay"></canvas><p>Slow motion replay</p><button id="rskip" type="button">Skip ⏭</button></div><div id="toast" role="status"><img src="slider-icon.png" alt=""><div><b>Slider<i>now</i></b><span></span></div></div><div id="hud"><span><button id="lo" type="button" style="display:none;padding:4px 8px;margin:-4px 6px -4px -6px;font-size:12px">↩ Login</button><span id="sc"></span></span><span><span id="co"></span> <button id="pz" style="display:none;padding:4px 12px;margin:-4px 0 -4px 6px" aria-label="Pause">⏸</button></span></div>
