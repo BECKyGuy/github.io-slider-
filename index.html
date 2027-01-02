@@ -58,11 +58,14 @@ html #menu .gd button.on{background:#22f3ff;color:#07020f}
 .gc{background:#12082aee;border-radius:14px;box-shadow:inset 0 0 0 1px #22f3ff;padding:10px 12px;margin:9px 0;text-align:left}.gc p{margin:10px 0}.gc small{opacity:.85}
 .gnext{text-align:center;box-shadow:inset 0 0 0 2px #ff2bd6,0 0 10px #ff2bd6}.gr{float:right;color:#ffd633;font-weight:700}
 .gbar{height:10px;border-radius:6px;background:#ffffff22;margin:7px 0 5px;overflow:hidden}.gbar i{display:block;height:100%;background:linear-gradient(90deg,#22f3ff,#ff2bd6)}
+#sq{font:inherit;font-size:18px;padding:11px;border-radius:12px;border:0;width:88%;user-select:text;-webkit-user-select:text}
+html.neon #menu #sq{background:#0d0520;color:#fff;box-shadow:inset 0 0 0 2px var(--ln),0 0 7px var(--ln)}
+.song{gap:8px;padding:6px 8px;text-align:left}.song img{width:46px;height:46px;border-radius:8px;flex:none}.song div{flex:1;min-width:0;overflow-wrap:anywhere}.song b,.song small{display:block}.song small{opacity:.75}.song a{color:#7fd8ff;font-size:12px}.song button{margin:0;padding:10px 12px;flex:none}
 </style></head><body>
 <div id="replay"><h1 id="rtitle"></h1><canvas id="rcv" aria-label="Replay"></canvas><p>Slow motion replay</p><button id="rskip" type="button">Skip ⏭</button></div><div id="toast" role="status"><img src="slider-icon.png" alt=""><div><b>Slider<i>now</i></b><span></span></div></div><div id="hud"><span><button id="lo" type="button" style="display:none;padding:4px 8px;margin:-4px 6px -4px -6px;font-size:12px">↩ Login</button><span id="sc"></span></span><span style="white-space:nowrap;flex:none;padding-left:6px"><span id="co"></span> <button id="pz" style="display:none;padding:4px 12px;margin:-4px 0 -4px 6px" aria-label="Pause">⏸</button><button id="qz" type="button" style="display:none;padding:4px 10px;margin:-4px 0 -4px 6px;background:#ff3b30;color:#fff" aria-label="Quit game">✖</button></span></div>
 <div id="wrap"><canvas id="cv"></canvas><div id="menu"></div></div>
 <input id="sl" type="range" min="0" max="1000" value="500" aria-label="Move ball">
-<div id="ver">Update 40.2.2</div>
+<div id="ver">Update 41.0</div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" crossorigin="anonymous"></script>
@@ -120,17 +123,17 @@ const CODES={"b-is-best":["White ball unlocked!",()=>{if(!S.own.includes(5))S.ow
 let forgot=false;
 let vs=null,codes={},invite=null,unsubIn=null,unsubM=null,board=null,vmsg="",mine=true;
 const clean=t=>String(t??"").replace(/[<>&"]/g,""),low=t=>String(t).trim().toLowerCase().replace(/\//g,"");
-const NEWS=[["📖 New Guide",["✖ Quit button next to pause","👉 See what is next for you","🗺️ Follow your road map","🎁 Tap a picture to see how to get things","↩️ The Login button is only on the Home Screen"]],["🌍 New Worlds",["🏝️ Island Adventure: 6 islands, 30 levels and bosses","⭐ Earn stars and spend them in the star shop","🏙️ Slider City: build a town that earns coins","🚚 Do delivery jobs and 👀 visit other towns","✨ 3 new trails to earn"]],["📨 Also",["📨 Your messages are saved in Settings"]]];
+const NEWS=[["🎵 Songs",["🔍 Search popular songs and play them","⭐ Keep your favorites. They play while you game"]],["📖 New Guide",["✖ Quit button next to pause","👉 See what is next for you","🗺️ Follow your road map","🎁 Tap a picture to see how to get things","↩️ The Login button is only on the Home Screen"]],["🌍 New Worlds",["🏝️ Island Adventure: 6 islands, 30 levels and bosses","⭐ Earn stars and spend them in the star shop","🏙️ Slider City: build a town that earns coins","🚚 Do delivery jobs and 👀 visit other towns","✨ 3 new trails to earn"]],["📨 Also",["📨 Your messages are saved in Settings"]]];
 const pop=document.createElement("div");pop.style.cssText="position:fixed;inset:0;display:none;background:#000b;z-index:9;align-items:center;justify-content:center;text-align:center;padding:20px";document.body.appendChild(pop);
 const show=h=>{pop.innerHTML=`<div style="background:var(--bg);border:2px solid var(--ln);border-radius:18px;padding:18px;width:100%;max-height:100%;overflow:auto">${h}</div>`;pop.style.display="flex"};
 const hide=()=>{pop.style.display="none";pop.innerHTML=""};
 let toastT=0,hadOn=[];
 const toast=(t,ms=4000)=>{const e=$("toast");e.querySelector("span").textContent=t;e.style.display="none";void e.offsetWidth;e.style.display="flex";clearTimeout(toastT);toastT=setTimeout(()=>e.style.display="none",ms)};
-function news(){let seen;try{seen=localStorage.getItem("slider-seen")}catch(e){}if(seen!=="40.2.2")show(`<h2>✨ What's new in Update 40.2.2</h2>${NEWS.map(([h,l])=>`<h3 style="margin:12px 0 2px">${h}</h3>${l.map(n=>`<p style="margin:5px 0;font-size:14px">${n}</p>`).join("")}`).join("")}<button data-p="ok" style="position:sticky;bottom:0;width:100%;margin:10px 0 0">Got it</button>`)}
+function news(){let seen;try{seen=localStorage.getItem("slider-seen")}catch(e){}if(seen!=="41.0")show(`<h2>✨ What's new in Update 41.0</h2>${NEWS.map(([h,l])=>`<h3 style="margin:12px 0 2px">${h}</h3>${l.map(n=>`<p style="margin:5px 0;font-size:14px">${n}</p>`).join("")}`).join("")}<button data-p="ok" style="position:sticky;bottom:0;width:100%;margin:10px 0 0">Got it</button>`)}
 pop.onclick=async e=>{const p=e.target.dataset.p;if(!p)return;hide();
  if(p=="stay"){asking=false;last=performance.now();return}
  if(p=="quit"){asking=false;return quitGame()}
- if(p=="ok"){try{localStorage.setItem("slider-seen","40.2.2")}catch(x){}}
+ if(p=="ok"){try{localStorage.setItem("slider-seen","41.0")}catch(x){}}
  if(p=="no"&&invite){db.collection("matches").doc(invite).update({status:"no"}).catch(()=>{});delete codes[invite];invite=null}};
 const post=()=>{if(db&&S.uid&&S.best[0])db.collection("scores").doc(S.uid).set({name:S.user,lines:S.best[0]},{merge:true}).catch(()=>{})};
 async function claim(){const d=db.collection("names").doc(low(S.user));const n=await d.get();if(!n.exists){await d.set({uid:S.uid});mine=true}else mine=n.data().uid===S.uid}
@@ -209,7 +212,7 @@ const ready=()=>MI.some(([k,need,,],i)=>mi()[k]>=need&&!mi().got.includes(i))||(
 const tile=(a,i,t,dot)=>`<button data-a="${a}" style="margin:0;padding:12px 4px;position:relative"><span style="font-size:28px">${i}</span><br>${t}${dot?'<i class="dot" style="position:absolute;top:6px;right:0;width:14px;height:14px;background:#ff3344"></i>':""}</button>`;
 const hub=(t,h,to="home")=>`<h2>${t}</h2>${h}<p><button data-a="${to}">Back</button></p>`;
 const big=(a,t,dis)=>`<p><button data-a="${a}" style="width:80%" ${dis?"disabled":""}>${t}</button></p>`;
-function homeHTML(){return `<img src="slider-icon.png?v=25" alt="" style="width:64px"><h1 style="margin:4px">Slider</h1><p style="margin:6px">${score?`Level ${lv(score)} · ${score} lines, +${earned} 🪙`:"Slide to the holes. Don’t get pushed off the top!"}</p><button data-a="play" style="width:90%;font-size:22px">${S.cur?"▶ Continue level "+lv(S.cur.score):"▶ Play"}</button>${S.gift!==today()?`<br><button data-a="gift">🎁 Free daily gift</button>`:""}<br><button data-a="arcade">🕹️ More games</button> <button data-a="worlds">🌍 New Worlds</button><br><button data-a="guide">📖 Guide</button>${chatOn&&!S.guest?` <button data-a="chat">💬 Chat${red(chatNew())}</button>`:""}${sugOn&&!S.guest?` <button data-a="suggest">💡 Suggest</button>`:""}${S.adm?`<br><button data-a="admin">🛠️ Admin${red(sugNew())}</button>`:""}
+function homeHTML(){return `<img src="slider-icon.png?v=25" alt="" style="width:64px"><h1 style="margin:4px">Slider</h1><p style="margin:6px">${score?`Level ${lv(score)} · ${score} lines, +${earned} 🪙`:"Slide to the holes. Don’t get pushed off the top!"}</p><button data-a="play" style="width:90%;font-size:22px">${S.cur?"▶ Continue level "+lv(S.cur.score):"▶ Play"}</button>${S.gift!==today()?`<br><button data-a="gift">🎁 Free daily gift</button>`:""}<br><button data-a="arcade">🕹️ More games</button> <button data-a="worlds">🌍 New Worlds</button><br><button data-a="guide">📖 Guide</button> <button data-a="songs">🎵 Songs</button>${song?`<br><button data-a="sstop">⏹ Stop song</button>`:""}${chatOn&&!S.guest?` <button data-a="chat">💬 Chat${red(chatNew())}</button>`:""}${sugOn&&!S.guest?` <button data-a="suggest">💡 Suggest</button>`:""}${S.adm?`<br><button data-a="admin">🛠️ Admin${red(sugNew())}</button>`:""}
 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0">${tile("modes","🎮","Modes")}${tile("style","🎨","Style")}${tile("items","🎒","Items")}${tile("goals","🎯","Goals",ready())}${tile("ranks","🏆","Ranks")}${tile("set","⚙️","Settings")}</div><small>⚡ ${fast().toFixed(1)}x · ⭐ ${S.rs||0} · 🔁 ${S.re}</small>`+extra()}
 function hubHTML(){
  if(view=="modes")return hub("🎮 Modes",big("daily",`📅 Daily level (best ${S.daily?.d==today()?S.daily.best:0})`,S.cur)+big("bot","🤖 Play a bot")+(S.guest?"<p><small>Make an account to play friends.</small></p>":big("vs","⚔️ Versus a friend"))+(S.cur?"<p><small>Finish your paused run to play Daily.</small></p>":""));
@@ -343,7 +346,7 @@ function watchDraw(){const c=$("wc"),t=$("wt");if(!c||!t||!wid)return;const f=wf
 const watchHTML=()=>`<h2>👀 ${esc(wname)}</h2><p id="wt">Connecting…</p><canvas id="wc" style="display:none;position:static;width:auto;height:auto;max-width:86%;max-height:52vh;margin:0 auto;border:2px solid var(--ln);border-radius:14px"></canvas><p><button data-a="wlist">Back</button></p>`;
 const wlistHTML=()=>`<h2>👀 Watch players</h2>`+(!navigator.onLine?"<p>📶 No internet</p>":people===null?"<p>Loading…</p>":typeof people=="string"?`<p>${people}</p>`:people.filter(u=>u.id!==S.uid).map(u=>`<p><button data-a="watch:${esc(u.id).replace(/"/g,"&quot;")}" style="width:80%">${esc(u.name||"Player")}</button></p>`).join("")||"<p>No other players yet.</p>")+`<button data-a="admin">Back</button>`;
 // one clear message for everybody when something needs the internet
-const NEEDS_NET=/^(towns|ghist|wsw|vs|world|today|arcboard|users|send|gsend|mmsg|mbig|announce|wlist|watch|chat|csend|ctoggle|cdel|suggest|ssend|stoggle|slist|sdel|challenge|guess|reset|uname)(:|$)/;
+const NEEDS_NET=/^(sfind|towns|ghist|wsw|vs|world|today|arcboard|users|send|gsend|mmsg|mbig|announce|wlist|watch|chat|csend|ctoggle|cdel|suggest|ssend|stoggle|slist|sdel|challenge|guess|reset|uname)(:|$)/;
 const noNet=()=>toast("📶 No internet");
 {const e=$("toast");let from=null,dx=0,dy=0;
  const move=(x,y,o)=>{e.style.transform=`translate(calc(-50% + ${x}px),${y}px)`;e.style.opacity=o};
@@ -405,7 +408,7 @@ const MU=[["Off"],["Chill",.42,[262,0,330,392,0,330,294,0,349,440,0,349]],["Arca
 const track=()=>S.mu===undefined?1:S.mu;
 const musicHTML=()=>hub("🎵 Music",(S.mute?"<p><small>Sound is off in Settings.</small></p>":"<p><small>Plays while you play.</small></p>")+MU.map((m,i)=>row(m[0],`<button data-a="mu:${i}">${track()==i?"Using":"Use"}</button>`)).join(""),"style");
 let muAt=0,muI=0,muOn=0;
-setInterval(()=>{const m=MU[track()];if(!run||S.mute||!m?.[2]||ac?.state!="running"){muAt=0;return}
+setInterval(()=>{const m=MU[track()];if(!run||S.mute||playing()||!m?.[2]||ac?.state!="running"){muAt=0;return}
  if(!muAt||muAt<ac.currentTime){muAt=ac.currentTime+.05}
  while(muAt<ac.currentTime+.5){const f=m[2][muI++%m[2].length];if(f){const o=ac.createOscillator(),v=ac.createGain();o.type="sine";o.frequency.value=f;v.gain.setValueAtTime(.05,muAt);v.gain.exponentialRampToValueAtTime(.001,muAt+m[1]*.95);o.connect(v).connect(ac.destination);o.start(muAt);o.stop(muAt+m[1]);muOn++}muAt+=m[1]}},200);
 function looks(a){const[c,k]=a.split(":"),i=+k;
@@ -655,7 +658,44 @@ function guideHTML(){const tab=(k,t)=>`<button data-a="gtab:${k}" class="${gtab=
  const how=()=>`<div class="gc gnext">👉 <b>Next for you:</b> ${nextTip()}</div><div class="gtiles">${Object.entries(HOWTO).map(([k,[i,t]])=>`<button data-a="gpick:${k}" class="${gpick==k?"on":""}"><span>${i}</span>${t}</button>`).join("")}</div><div class="gc"><b>${HOWTO[gpick][0]} How to get ${HOWTO[gpick][1].toLowerCase()}</b>${HOWTO[gpick][2]().map(l=>`<p>${l}</p>`).join("")}</div>`;
  return `<div class="gd"><h2>📖 Guide</h2><div class="gtabs">${tab("next","👉 What's next")}${tab("road","🗺️ Road map")}${tab("how","🎁 How to get")}</div>${gtab=="how"?how():gtab=="road"?roadList():nextList()}<p><button data-a="home">Back</button></p></div>`}
 
+// ===== 🎵 Songs: Apple's song search. About 30 seconds of each song, on repeat. No account or key needed =====
+const player=new Audio();player.loop=true;player.preload="auto";
+let songQ="",found=null,finding=0,song=null,songAway=false;
+const appleUrl=u=>{try{const q=new URL(u);return q.protocol=="https:"&&/(^|\.)(apple\.com|mzstatic\.com)$/.test(q.hostname)?q.href:""}catch(e){return""}};
+// only keep what we show, and only links that really go to Apple
+const cleanSong=v=>{if(!v)return null;const o={id:Number(v.id??v.trackId),n:String(v.n??v.trackName??"").slice(0,80),by:String(v.by??v.artistName??"").slice(0,60),url:appleUrl(v.url??v.previewUrl),art:appleUrl(v.art??v.artworkUrl60),page:appleUrl(v.page??v.trackViewUrl)};return Number.isInteger(o.id)&&o.id>0&&o.n&&o.url?o:null};
+const mySongs=()=>(Array.isArray(S.songs)?S.songs:[]).map(cleanSong).filter(Boolean);
+const playing=()=>!!song&&!player.paused;
+function askApple(url){return fetch(url).then(q=>{if(!q.ok)throw 0;return q.json()}).catch(()=>new Promise((yes,no)=>{ // Apple's other documented way, for phones that block the first
+ const name="slsong"+Date.now(),tag=document.createElement("script"),done=(f,v)=>{clearTimeout(timer);delete window[name];tag.remove();f(v)},timer=setTimeout(()=>done(no,0),8000);
+ window[name]=v=>done(yes,v);tag.onerror=()=>done(no,0);tag.src=url+"&callback="+name;document.head.appendChild(tag)}))}
+function findSongs(){songQ=($("sq")?.value||"").trim().slice(0,60);if(!songQ)return;const mine_=++finding;found="wait";menu();
+ askApple("https://itunes.apple.com/search?media=music&entity=song&explicit=No&limit=25&term="+encodeURIComponent(songQ)).then(v=>{if(mine_!=finding)return;found=(v.results||[]).filter(q=>q.trackExplicitness!="explicit").map(cleanSong).filter(Boolean)}).catch(()=>{if(mine_==finding)found="error"}).then(()=>{if(mine_==finding&&view=="songs"&&!run)menu()})}
+function playSong(o){if(S.mute){toast("🔇 Sound is off. Turn it on in Settings.");return}
+ if(song?.id==o.id&&!player.paused){player.pause();return}
+ if(song?.id!=o.id){if(!navigator.onLine){noNet();return}song=o;player.src=o.url}
+ Promise.resolve(player.play()).catch(x=>{if(x?.name!="AbortError"&&song===o){song=null;toast("That song wouldn't play. Search for it again.")}if(view=="songs"&&!run)menu()})}
+const stopSong=()=>{player.pause();player.removeAttribute("src");song=null};
+for(const ev of["play","pause"])player.addEventListener(ev,()=>{if((view=="songs"||view=="home")&&!run&&!S.ask)menu()});
+// leaving the app pauses the song, coming back carries on
+document.addEventListener("visibilitychange",()=>{if(document.hidden){songAway=playing();player.pause()}else if(songAway&&song&&!S.mute){songAway=false;Promise.resolve(player.play()).catch(()=>{})}});
+const songRow=(o,key)=>{const on=song?.id==o.id&&playing(),kept=mySongs().some(q=>q.id==o.id);
+ return `<div class="row song">${o.art?`<img src="${att(o.art)}" alt="">`:"<span>🎵</span>"}<div><b>${esc(o.n)}</b><small>${esc(o.by)}</small>${o.page?`<a href="${att(o.page)}" target="_blank" rel="noopener">Full song ↗</a>`:""}</div><button data-a="splay:${key}" aria-label="${on?"Pause":"Play"}">${on?"⏸":"▶"}</button><button data-a="sstar:${key}" aria-label="${kept?"Remove from my songs":"Save to my songs"}">${kept?"★":"☆"}</button></div>`};
+const nowBar=()=>song?`<div class="row song"><div><small>${playing()?"Now playing":"Paused"}</small><b>${esc(song.n)}</b></div><button data-a="splay:now" aria-label="${playing()?"Pause":"Play"}">${playing()?"⏸":"▶"}</button><button data-a="sstop" aria-label="Stop">⏹</button></div>`:"";
+function songsHTML(){const kept=mySongs();
+ return `<h2>🎵 Songs</h2><p><input id="sq" maxlength="60" placeholder="Song or singer" aria-label="Song or singer" enterkeyhint="search" autocorrect="off" value="${att(songQ)}"><br><button data-a="sfind">🔍 Search</button></p>${nowBar()}`
+ +(found=="wait"?"<p>Searching…</p>":found=="error"?"<p>Couldn't search. Check your internet and try again.</p>":Array.isArray(found)?found.length?found.map((o,i)=>songRow(o,"f"+i)).join(""):"<p>No songs found. Try other words.</p>":"")
+ +`<h3>⭐ My songs</h3>${kept.length?kept.map((o,i)=>songRow(o,"m"+i)).join(""):"<p><small>Tap ☆ on a song to keep it here.</small></p>"}<p><small>About 30 seconds of each song, on repeat, from Apple Music.</small></p><p><button data-a="home">Back</button></p>`}
+const songPick=k=>k=="now"?song:k[0]=="m"?mySongs()[+k.slice(1)]:Array.isArray(found)?found[+k.slice(1)]:null;
+$("menu").addEventListener("input",e=>{if(e.target.id=="sq")songQ=e.target.value});
+$("menu").addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id=="sq"){e.preventDefault();e.target.blur();if(navigator.onLine)findSongs();else noNet()}});
+
 function more(a){
+ if(a=="songs"){view="songs";menu();return true}
+ if(a=="sfind"){findSongs();return true}
+ if(a.startsWith("splay:")){const o=songPick(a.slice(6));if(o){playSong(o);menu()}return true}
+ if(a.startsWith("sstar:")){const o=songPick(a.slice(6));if(o){const kept=mySongs();S.songs=kept.some(q=>q.id==o.id)?kept.filter(q=>q.id!=o.id):[o,...kept].slice(0,50);save();menu()}return true}
+ if(a=="sstop"){stopSong();menu();return true}
  if(a=="guide"){gtab="next";view="guide";menu();return true}
  if(a.startsWith("gtab:")){gtab=["how","road"].includes(a.slice(5))?a.slice(5):"next";view="guide";menu();return true}
  if(a.startsWith("gpick:")){if(Object.hasOwn(HOWTO,a.slice(6)))gpick=a.slice(6);menu();return true}
@@ -764,7 +804,7 @@ $("menu").onsubmit=e=>{e.preventDefault();login(e.target)};$("lo").onclick=logou
 function act(a){const[c,k]=a.split(":");
  if(c=="forgot"){forgot=!forgot;signup=false;note="";menu();return true}
  if(c=="mode"){forgot=false;signup=!signup;note="";menu();return true}
- if(c=="snd"){S.mute=!S.mute;save();wake();menu();return true}
+ if(c=="snd"){S.mute=!S.mute;if(S.mute)player.pause();save();wake();menu();return true}
  if(c=="reset"){resetPw();return true}
  if(c=="guest"){S=Object.assign(fresh(),unstash(),{accounts:S.accounts,user:"Guest",uid:null,guest:true,auto:false});forgot=false;note="";view="home";score=0;save();menu();return true}
  if(c=="signup"){logout();signup=true;menu();return true}
@@ -888,6 +928,7 @@ function menu(){const m=$("menu");document.documentElement.classList.toggle("wor
  else if(WORLDV.includes(view))m.innerHTML=worldsPage();
  else if(view=="inbox")m.innerHTML=inboxHTML();
  else if(view=="guide")m.innerHTML=guideHTML();
+ else if(view=="songs")m.innerHTML=songsHTML();
  else if(view=="ghist"&&S.adm)m.innerHTML=sentHTML();
  else if(HUBS.includes(view))m.innerHTML=hubHTML();
  else{m.innerHTML=homeHTML();$("lo").style.display=""}}
@@ -912,6 +953,6 @@ async function cloud(){try{const at=S.t,db=await window.claude?.use("db"),u=awai
  const d=db.doc("data/users/"+await u.id()),s=await d.get();
  if(s.exists){const c=JSON.parse(s.data().json);const mix=(a,b)=>[0,1,2,3,4].map(i=>Math.max(a?.[i]||0,b?.[i]||0)).filter(v=>v);const best=mix(c.best,S.best);if(c.t>at&&!run)S=Object.assign(fresh(),c);S.best=best;if(S.base)S.base=mix(c.base||c.best,S.base);if(!run)menu()}doc=d}catch(e){}}
 addEventListener("resize",()=>{if(!run)size()});
-size();menu();autoGuest();cloud();news();if(!navigator.onLine)noNet();document.addEventListener("visibilitychange",async()=>{if(document.hidden||run)return;try{const t=await(await fetch("index.html",{cache:"no-store"})).text(),m=t.match(/id="ver">([^<]+)</);if(m&&m[1]!=="Update 40.2.2"&&!run)location.reload()}catch(e){}});try{navigator.serviceWorker?.register("sw.js").catch(()=>{})}catch(e){}requestAnimationFrame(loop);
+size();menu();autoGuest();cloud();news();if(!navigator.onLine)noNet();document.addEventListener("visibilitychange",async()=>{if(document.hidden||run)return;try{const t=await(await fetch("index.html",{cache:"no-store"})).text(),m=t.match(/id="ver">([^<]+)</);if(m&&m[1]!=="Update 41.0"&&!run)location.reload()}catch(e){}});try{navigator.serviceWorker?.register("sw.js").catch(()=>{})}catch(e){}requestAnimationFrame(loop);
 })();
 </script></body></html>
