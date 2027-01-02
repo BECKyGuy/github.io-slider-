@@ -41,13 +41,11 @@ html.neon #replay h1{text-shadow:0 0 8px #fff,0 0 22px #ff2bd6,0 0 40px #ff2bd6}
 html.neon #replay #rskip{background:#150a2e;color:#fff}
 html.neon #rcv{border-color:#22f3ff;box-shadow:0 0 14px #22f3ff}
 html.neon #toast{background:#0d0520f2;color:#fff;box-shadow:inset 0 0 0 2px var(--ln),0 0 18px var(--ln)}
-html.neon #menu{padding-bottom:52px}
-#unpv{display:none;position:fixed;left:8px;bottom:calc(env(safe-area-inset-bottom,0px) + 4px);z-index:25;margin:0;padding:7px 12px;font-size:13px}html.neon #unpv{display:block}
 </style></head><body>
 <div id="replay"><h1 id="rtitle"></h1><canvas id="rcv" aria-label="Replay"></canvas><p>Slow motion replay</p><button id="rskip" type="button">Skip ⏭</button></div><div id="toast" role="status"><img src="slider-icon.png" alt=""><div><b>Slider<i>now</i></b><span></span></div></div><div id="hud"><span><button id="lo" type="button" style="display:none;padding:4px 8px;margin:-4px 6px -4px -6px;font-size:12px">↩ Login</button><span id="sc"></span></span><span><span id="co"></span> <button id="pz" style="display:none;padding:4px 12px;margin:-4px 0 -4px 6px" aria-label="Pause">⏸</button></span></div>
 <div id="wrap"><canvas id="cv"></canvas><div id="menu"></div></div>
 <input id="sl" type="range" min="0" max="1000" value="500" aria-label="Move ball">
-<button id="unpv" type="button">← Back</button><div id="ver">Update 39.5.3</div>
+<div id="ver">Update 40.0</div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" crossorigin="anonymous"></script>
@@ -77,7 +75,7 @@ let ac=null;
 const wake=()=>{if(S.mute)return;try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state!="running")ac.resume()?.catch?.(()=>{})}catch(e){}};
 function snd(...notes){if(S.mute||ac?.state!="running")return;notes.forEach((f,i)=>{const t=ac.currentTime+i*.08,o=ac.createOscillator(),v=ac.createGain();o.type="triangle";o.frequency.value=f;v.gain.setValueAtTime(.12,t);v.gain.exponentialRampToValueAtTime(.001,t+.14);o.connect(v).connect(ac.destination);o.start(t);o.stop(t+.15)})}
 addEventListener("pointerdown",wake);addEventListener("touchend",wake);
-const sndRow=()=>`<p><button data-a="snd">${S.mute?"🔇 Sound is off":"🔊 Sound is on"}</button></p>`;
+const sndRow=()=>`<p><button data-a="snd">${S.mute?"🔇 Sound is off":"🔊 Sound is on"}</button> <button data-a="neon">${preview?"🌃 Neon is on":"🌃 Neon is off"}</button></p>`;
 const color=i=>SK[i][1]=="rain"?`hsl(${Date.now()/8%360} 100% 60%)`:SK[i][1];
 function size(){const r=$("wrap").getBoundingClientRect(),d=devicePixelRatio||1;W=r.width;H=r.height;cv.width=W*d;cv.height=H*d;g.setTransform(d,0,0,d,0,0)}
 const today=()=>new Date().toLocaleDateString("en-CA");
@@ -85,7 +83,7 @@ const newLine=py=>{const n=lines.length?(lines[lines.length-1].n||0)+1:0,seed=vs
  const rnd=k=>{if(!S.dr)return Math.random();const v=Math.sin(seed*12.9898+n*78.233+k*37.719)*43758.5453;return v-Math.floor(v)};
  const h=40+rnd(1)*(W-80);
  return{y:py,n,h,au:lv(n)>2&&rnd(7)<.15,cr:!vs&&!S.sp&&lv(n)>5&&rnd(9)<.14,done:false,m:lv(n)>2&&rnd(2)<.5?(rnd(3)<.5?1:-1)*Math.min(130,30+lv(n)*6):0,st:rnd(4)<.25?W-h:null,r:S.sp?{x:10+rnd(5)*(W-90),d:rnd(6)<.5?1:-1}:null}};
-const lv=n=>1+Math.floor(n/10);let line="#c9a7ff",preview=false;
+const lv=n=>1+Math.floor(n/10);let line="#c9a7ff",preview=true;try{preview=localStorage.getItem("slider-neon")!=="0"}catch(e){}document.documentElement.classList.toggle("neon",preview);
 // 🌍 worlds change every 3 levels: [name, background, line colour, ball fall speed, line rise speed]
 const WORLDS=[["🌍 Earth",null,null,1,1],["🚀 Space: floaty","#070718","#b9c4ff",.75,1],["🌊 Underwater: slow and heavy","#04324a","#7ff0ff",.62,.9],["🌋 Lava: faster!","#2a0d05","#ff9a3c",1,1.15]];
 const world=n=>WORLDS[S.sp?0:Math.floor((lv(n)-1)/3)%WORLDS.length];
@@ -105,27 +103,24 @@ const CODES={"b-is-best":["White ball unlocked!",()=>{if(!S.own.includes(5))S.ow
 let forgot=false;
 let vs=null,codes={},invite=null,unsubIn=null,unsubM=null,board=null,vmsg="",mine=true;
 const clean=t=>String(t??"").replace(/[<>&"]/g,""),low=t=>String(t).trim().toLowerCase().replace(/\//g,"");
-const NEWS=[["🎮 Games",["🏎️ The game now keeps speeding up after 150 lines","🎬 Win or lose screen with a slow motion replay","🕹️ New mini games: Dodge, Catch and Bounce, with score boards","🪙 Mini games pay coins. Grab falling coins, and bombs cost a heart","👹 New bosses, each with a secret ball","⏳🧲💰 Catch falling power-ups","🌍🚀🌊🌋 New worlds every 3 levels","↔️ Sliding gaps start sooner","🟨 Walk on the yellow ramps. No more ice slipping","⚔️ Versus: every 10 lines speeds up the other player"]],
-["🎨 Style",["✨ 7 new ball trails","🌈 Themes and 🎵 music"]],
-["💬 Together",["🎁 Gifts, money and messages from the admin","💸 The admin can take coins too","📢 Big announcements","💬 Global chat, when it is on","💡 Suggestion box, when it is open","🔴 Red dot for unread, and swipe notes away"]],
-["📶 Also",["📶 The game tells you when there is no internet"]]];
+const NEWS=[["🌃 Update 40",["✨ Neon Arcade look. Turn it off in Settings","🏎️ The game keeps speeding up after 150 lines","👀 Back works while watching","🎁 The admin can send bigger gifts"]]];
 const pop=document.createElement("div");pop.style.cssText="position:fixed;inset:0;display:none;background:#000b;z-index:9;align-items:center;justify-content:center;text-align:center;padding:20px";document.body.appendChild(pop);
 const show=h=>{pop.innerHTML=`<div style="background:var(--bg);border:2px solid var(--ln);border-radius:18px;padding:18px;width:100%;max-height:100%;overflow:auto">${h}</div>`;pop.style.display="flex"};
 const hide=()=>{pop.style.display="none";pop.innerHTML=""};
 let toastT=0,hadOn=[];
 const toast=(t,ms=4000)=>{const e=$("toast");e.querySelector("span").textContent=t;e.style.display="none";void e.offsetWidth;e.style.display="flex";clearTimeout(toastT);toastT=setTimeout(()=>e.style.display="none",ms)};
-function news(){let seen;try{seen=localStorage.getItem("slider-seen")}catch(e){}if(seen!=="39.5.3")show(`<h2>✨ What's new in Update 39.5.3</h2>${NEWS.map(([h,l])=>`<h3 style="margin:12px 0 2px">${h}</h3>${l.map(n=>`<p style="margin:5px 0;font-size:14px">${n}</p>`).join("")}`).join("")}<button data-p="ok" style="position:sticky;bottom:0;width:100%;margin:10px 0 0">Got it</button>`)}
+function news(){let seen;try{seen=localStorage.getItem("slider-seen")}catch(e){}if(seen!=="40.0")show(`<h2>✨ What's new in Update 40.0</h2>${NEWS.map(([h,l])=>`<h3 style="margin:12px 0 2px">${h}</h3>${l.map(n=>`<p style="margin:5px 0;font-size:14px">${n}</p>`).join("")}`).join("")}<button data-p="ok" style="position:sticky;bottom:0;width:100%;margin:10px 0 0">Got it</button>`)}
 pop.onclick=async e=>{const p=e.target.dataset.p;if(!p)return;hide();
- if(p=="ok"){try{localStorage.setItem("slider-seen","39.5.3")}catch(x){}}
+ if(p=="ok"){try{localStorage.setItem("slider-seen","40.0")}catch(x){}}
  if(p=="no"&&invite){db.collection("matches").doc(invite).update({status:"no"}).catch(()=>{});delete codes[invite];invite=null}};
 const post=()=>{if(db&&S.uid&&S.best[0])db.collection("scores").doc(S.uid).set({name:S.user,lines:S.best[0]},{merge:true}).catch(()=>{})};
 async function claim(){const d=db.collection("names").doc(low(S.user));const n=await d.get();if(!n.exists){await d.set({uid:S.uid});mine=true}else mine=n.data().uid===S.uid}
 let gifts=[],unsubG;
 function takeGifts(){if(run||!S.uid||view!="home"||S.ask||S.aa||pop.style.display=="flex")return;
  const got=S.got||[],mine=gifts.filter(x=>!got.includes(x.id)&&(x.to===S.uid||x.to==="all"&&Date.now()-x.at<6048e5));if(!mine.length)return;
- let coins=0,lost=0;const skins=[],notes=[],trails=[],bigs=[];for(const x of mine){if(typeof x.msg=="string"&&x.msg.trim())x.big?bigs.push(x):notes.push(x.msg.slice(0,300));if(Number.isInteger(x.trail)&&x.trail>0&&TR[x.trail]&&!(S.trs||[]).includes(x.trail)){S.trs=[...(S.trs||[0]),x.trail];trails.push(TR[x.trail][0])}if(Number.isInteger(x.coins)&&x.coins>0&&x.coins<=999999999)coins+=x.coins;if(Number.isInteger(x.coins)&&x.coins<0&&x.coins>=-999999999&&!(x.to==="all"&&S.adm))lost-=x.coins;if(Number.isInteger(x.skin)&&SK[x.skin]&&!S.own.includes(x.skin)){S.own.push(x.skin);skins.push(SK[x.skin][0])}}
- S.got=[...got,...mine.map(x=>x.id)].slice(-500);S.coins+=coins;lost=Math.min(lost,S.coins);S.coins-=lost;save();hud();if(bigs.length){snd(520,660,880);const q=bigs.sort((a,b)=>a.at-b.at)[bigs.length-1],body=bigs.map(b=>b.msg.slice(0,1000)).join("\n");show(announceCard(String(q.title||"✨ What's new").slice(0,60),body,String(q.btn||"").slice(0,24)))}if(!coins&&!lost&&!skins.length&&!trails.length&&!notes.length)return;
- const what=[coins?coins+" 🪙":"",...skins.map(n=>n+" skin"),...trails.map(n=>n+" trail")].filter(Boolean);snd(660,880,1100);toast([what.length?"🎁 You got "+what.join(" and "):"",lost?"💸 "+lost+" 🪙 was taken":"",...notes.map(n=>"💬 "+n)].filter(Boolean).join(" · "),8000);menu()}
+ let coins=0,lost=0;const skins=[],notes=[],trails=[],bigs=[],more_=[];for(const x of mine){if(x.all===true){const ns=SK.map((k,i)=>i).filter(i=>!S.own.includes(i)),nt=TR.map((t,i)=>i).filter(i=>i&&!(S.trs||[]).includes(i));S.own.push(...ns);S.trs=[...(S.trs||[0]),...nt];if(ns.length||nt.length)more_.push("every skin and trail")}if(Number.isInteger(x.shields)&&x.shields>0){const had=S.inv.shield||0;S.inv.shield=Math.min(3,had+x.shields);if(S.inv.shield>had)more_.push(S.inv.shield-had+" 🛡️")}if(typeof x.msg=="string"&&x.msg.trim())x.big?bigs.push(x):notes.push(x.msg.slice(0,300));if(Number.isInteger(x.trail)&&x.trail>0&&TR[x.trail]&&!(S.trs||[]).includes(x.trail)){S.trs=[...(S.trs||[0]),x.trail];trails.push(TR[x.trail][0])}if(Number.isInteger(x.coins)&&x.coins>0&&x.coins<=999999999)coins+=x.coins;if(Number.isInteger(x.coins)&&x.coins<0&&x.coins>=-999999999&&!(x.to==="all"&&S.adm))lost-=x.coins;if(Number.isInteger(x.skin)&&SK[x.skin]&&!S.own.includes(x.skin)){S.own.push(x.skin);skins.push(SK[x.skin][0])}}
+ S.got=[...got,...mine.map(x=>x.id)].slice(-500);S.coins+=coins;lost=Math.min(lost,S.coins);S.coins-=lost;save();hud();if(bigs.length){snd(520,660,880);const q=bigs.sort((a,b)=>a.at-b.at)[bigs.length-1],body=bigs.map(b=>b.msg.slice(0,1000)).join("\n");show(announceCard(String(q.title||"✨ What's new").slice(0,60),body,String(q.btn||"").slice(0,24)))}if(!coins&&!lost&&!skins.length&&!trails.length&&!notes.length&&!more_.length)return;
+ const what=[coins?coins+" 🪙":"",...skins.map(n=>n+" skin"),...trails.map(n=>n+" trail"),...more_].filter(Boolean);snd(660,880,1100);toast([what.length?"🎁 You got "+what.join(" and "):"",lost?"💸 "+lost+" 🪙 was taken":"",...notes.map(n=>"💬 "+n)].filter(Boolean).join(" · "),8000);menu()}
 function listen(){unsubIn?.();claim().catch(()=>{});post();postMe();if(S.daily?.d==today())postDaily();if(Object.keys(S.ar||{}).length)postArc();
  listenWatch();listenChat();listenSug();
  unsubG?.();gifts=[];unsubG=db.collection("gifts").where("to","in",[S.uid,"all"]).onSnapshot(q=>{gifts=q.docs.map(d=>({...d.data(),id:d.id}));takeGifts()},()=>{});
@@ -220,9 +215,7 @@ function worldHTML(){return `<h2>🌍 Global high scores</h2>`+(board===null?"<p
 function vsHTML(){if(vs?.wait)return `<h2>⚔️ Enter the code</h2><p>Ask them for the code on their screen. Their game must be open.</p><input id="nm" inputmode="numeric" maxlength="4" placeholder="4-digit code" aria-label="Code"><p><button data-a="guess">Play</button></p><button data-a="quit">Cancel</button>`;
  if(vs)return `<h2>⚔️ ${vs.won===undefined?"Checking…":vs.won===null?"Tie":vs.won?"You win! 🏆":"You lost"}</h2><p>${vs.won===true?vs.foe+" went out first":vs.won===false?(vs.forfeit?"You left the match":"You went out first"):vs.won===null?"You both went out together":""}</p><p>Lines: <b>${gapText(vs.me-vs.foeScore)}</b></p>${row(`<i class="dot" style="background:${DOT[S.skin]||SK[S.skin][1]}"></i>You`,`<b>${vs.me}</b>`)}${row(vs.foe,`<b>${Number(vs.foeScore)||0}</b>`)}${vs.bot?`<button data-a="bot:${vs.bot.i}">🔁 Rematch</button><button data-a="bot">Change bot</button>`:""}<button data-a="quit">Done</button>`;
  return `<h2>⚔️ Versus</h2><p>You are <b>${clean(S.user)}</b></p>`+(mine?`<input id="nm" maxlength="20" autocapitalize="off" placeholder="Their username" aria-label="Their username"><p><button data-a="challenge">Challenge</button></p>`:`<p>Someone else has your username. Pick a new one.</p><input id="nm" maxlength="20" placeholder="New username" aria-label="New username"><p><button data-a="rename">Save</button></p>`)+`<p>${vmsg}</p>`+back}
-const PEEK="e4c0046447a75851715088a862f3d6e7cdf4953c09c5a7f63cff877d6abb16ae";
-const setPreview=v=>{preview=v;document.documentElement.classList.toggle("neon",v);hud();menu()};
-$("unpv").onclick=()=>setPreview(false);
+const setNeon=v=>{preview=v;try{localStorage.setItem("slider-neon",v?"1":"0")}catch(e){}document.documentElement.classList.toggle("neon",v);hud();menu()};
 const ADMIN="ce06a5c9690b1f7098e73dcbf88123caf33f3ef720919bdcc0212adac2e70ab4";
 const sha=async t=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t)))).map(b=>b.toString(16).padStart(2,"0")).join("");
 // the user list is protected by the Firestore rules, not by the secret code
@@ -242,16 +235,16 @@ let atab="users",gto="all",adraft={};
 const att=t=>esc(t).replace(/"/g,"&quot;");
 const peopleOpts=()=>Array.isArray(people)?people.map(u=>`<option value="${att(u.id)}">${esc(u.name||"Player")}</option>`).join(""):"";
 const abtn=(a,t,extra="")=>`<button data-a="${a}" style="margin:0;padding:10px 12px;${extra}">${t}</button>`;
-const sendHTML=()=>`<h2>🎁 Give skins and trails</h2><p>Who?<br><select id="gto" aria-label="Who"><option value="all">All players</option>${peopleOpts()}</select></p><p>Skin<br><select id="gsk" aria-label="Skin"><option value="-1">No skin</option>${SK.map((k,i)=>`<option value="${i}">${k[0]}</option>`).join("")}</select></p><p>Trail<br><select id="gtr" aria-label="Trail"><option value="0">No trail</option>${TR.map((t,i)=>i?`<option value="${i}">${t[0]}</option>`:"").join("")}</select></p><p>Note (optional)<br><textarea id="gmsg" maxlength="300" placeholder="Say something" aria-label="Note"></textarea></p><p><button data-a="gsend">Send gift</button></p><p>${amsg}</p><button data-a="admin">Back</button>`;
+const sendHTML=()=>`<h2>🎁 Give skins and trails</h2><p>Who?<br><select id="gto" aria-label="Who"><option value="all">All players</option>${peopleOpts()}</select></p><p>Skin<br><select id="gsk" aria-label="Skin"><option value="-1">No skin</option><option value="-2">⭐ All skins and trails</option>${SK.map((k,i)=>`<option value="${i}">${k[0]}</option>`).join("")}</select></p><p>Trail<br><select id="gtr" aria-label="Trail"><option value="0">No trail</option>${TR.map((t,i)=>i?`<option value="${i}">${t[0]}</option>`:"").join("")}</select></p><p>Shields<br><select id="gsh" aria-label="Shields"><option value="0">No shields</option><option value="1">1 🛡️</option><option value="2">2 🛡️</option><option value="3">3 🛡️</option></select></p><p>Note (optional)<br><textarea id="gmsg" maxlength="300" placeholder="Say something" aria-label="Note"></textarea></p><p><button data-a="gsend">Send gift</button></p><p>${amsg}</p><button data-a="admin">Back</button>`;
 function usersTab(){if(people===null)return "<p>Loading…</p>";if(typeof people=="string")return `<p>${people}</p>`;
  return `<p>${abtn("send","🎁 Gift everyone")} ${abtn("wlist","👀 Watch list")}</p>`+(pnote?`<p><small>${pnote}</small></p>`:"")+(people.length?people.map(u=>`<div class="row" style="display:block;padding:8px;overflow-wrap:anywhere"><b>${esc(u.name||"Player")}</b><br><small>${esc(u.email||"email not saved yet")}</small><br>${abtn("agift:"+att(u.id),"🎁 Gift")}${u.id!==S.uid?" "+abtn("watch:"+att(u.id),"👀 Watch"):""}</div>`).join(""):"<p>No users yet.</p>")}
-const moneyTab=()=>`<p>You have ${S.coins} 🪙</p><p>Whose money?<br><select id="gto" aria-label="Whose money"><option value="me">Me</option><option value="all">All players</option>${Array.isArray(people)?people.filter(u=>u.id!==S.uid).map(u=>`<option value="${att(u.id)}">${esc(u.name||"Player")}</option>`).join(""):""}</select></p><p><input id="nm" inputmode="numeric" maxlength="9" placeholder="How much?" aria-label="Amount"></p><p>${abtn("addmoney","➕ Add money")} ${abtn("gtake","➖ Take money","background:#ff3b30;color:#fff")}</p><p>${amsg}</p>`;
+const moneyTab=()=>`<p>You have ${S.coins} 🪙</p><p>Whose money?<br><select id="gto" aria-label="Whose money"><option value="me">Me</option><option value="all">All players</option>${Array.isArray(people)?people.filter(u=>u.id!==S.uid).map(u=>`<option value="${att(u.id)}">${esc(u.name||"Player")}</option>`).join(""):""}</select></p><p><input id="nm" inputmode="numeric" maxlength="9" placeholder="How much?" aria-label="Amount"></p><p>${[100,1000,10000].map(n=>abtn("amt:"+n,n.toLocaleString("en-US"))).join(" ")}</p><p>${abtn("addmoney","➕ Add money")} ${abtn("gtake","➖ Take money","background:#ff3b30;color:#fff")}</p><p>${amsg}</p>`;
 function msgsTab(){const onoff=(a,on)=>abtn(a,on?"ON":"OFF",on?"background:#34c759;color:#000":"opacity:.65");
  return `<p>Send to<br><select id="gto" aria-label="Send to"><option value="all">Everyone</option>${peopleOpts()}</select></p><p><textarea id="gmsg" maxlength="300" placeholder="Your message" aria-label="Message"></textarea></p><p>${abtn("mmsg","💬 Send message")}</p><p>${abtn("announce","📢 Broadcast announcement")}</p><p>${amsg}</p><div class="row" style="padding:8px 10px"><span>💬 Chat</span><span>${onoff("ctoggle",chatOn)} ${abtn("chat","Open")}</span></div><div class="row" style="padding:8px 10px"><span>💡 Ideas</span><span>${onoff("stoggle",sugOn)} ${abtn("slist","Read"+red(sugNew()))}</span></div>`}
 function adminHTML(){const tab=(k,a,t)=>abtn(a,t,atab==k?"":"opacity:.55");
  return `<h2>🛠️ Admin</h2><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:0 0 10px">${tab("users","users","👥<br>Users")}${tab("msgs","atab:msgs","💬"+red(sugNew())+"<br>Messages")}${tab("money","atab:money","🪙<br>Money")}</div>${atab=="money"?moneyTab():atab=="msgs"?msgsTab():usersTab()}<p style="margin-bottom:30px">${abtn("catalog","📖 All items")} <button data-a="home">Back</button></p>`}
 // keep what is being typed when the screen redraws
-function adminKeep(){for(const id of ["gto","nm","gmsg","gsk","gtr","atitle","abtnt"]){const e=$(id);if(!e)continue;const v=id=="gto"?gto:adraft[id];if(v!==undefined){const was=e.value;e.value=v;if(e.value!==String(v))e.value=was}}}
+function adminKeep(){for(const id of ["gto","nm","gmsg","gsk","gtr","gsh","atitle","abtnt"]){const e=$(id);if(!e)continue;const v=id=="gto"?gto:adraft[id];if(v!==undefined){const was=e.value;e.value=v;if(e.value!==String(v))e.value=was}}}
 const adminLoad=()=>{loadUsers().then(()=>{if((view=="admin"||view=="send"||view=="announce")&&!run)menu()})};
 for(const t of ["input","change"])$("menu").addEventListener(t,e=>{if(view!="admin"&&view!="send"&&view!="announce")return;const{id,value}=e.target;if(id=="gto")gto=value;else if(id)adraft[id]=value});
 // 🕹️ More games, for everyone: same look, slider, skins and accounts, each with its own high score
@@ -403,15 +396,15 @@ function looks(a){const[c,k]=a.split(":"),i=+k;
  return false}
 let chatDel=false;
 function adminSend(a){const to=$("gto")?.value||gto,done=t=>{amsg=t;if((view=="admin"||view=="send"||view=="announce")&&!run)menu()},money=a=="addmoney"||a=="gtake";
- let coins=0,skin=-1,trail=0,text="",n=0;
+ let coins=0,skin=-1,trail=0,text="",n=0,extra={};
  if(money){n=Math.floor(Number($("nm").value));if(!(n>0&&n<=999999999))return done("Type a number from 1 to 999999999");coins=a=="gtake"?-n:n;
   if(to=="me"){n=a=="gtake"?Math.min(n,S.coins):n;S.coins+=a=="gtake"?-n:n;delete adraft.nm;save();hud();return done((a=="gtake"?"Took ":"Added ")+n+" 🪙")}}
  else{text=$("gmsg").value.trim().slice(0,a=="mbig"?1000:300);
-  if(a=="gsend"){skin=Number($("gsk").value);trail=Number($("gtr").value);if(skin<0&&!trail&&!text)return done("Pick a skin or a trail")}
+  if(a=="gsend"){skin=Number($("gsk").value);trail=Number($("gtr").value);const sh=Number($("gsh").value);if(skin==-2){skin=-1;extra.all=true}if(sh)extra.shields=sh;if(skin<0&&!trail&&!text&&!extra.all&&!sh)return done("Pick something to give")}
   else if(!text)return done("Write a message first")}
  if(!db||!navigator.onLine)return done("You need internet for this");
  done("Sending…");
- Promise.resolve().then(()=>db.collection("gifts").doc().set({to,coins,skin,trail,msg:text,big:a=="mbig",...(a=="mbig"?{title:$("atitle").value.trim().slice(0,60),btn:$("abtnt").value.trim().slice(0,24)}:{}),at:Date.now()})).then(()=>{adraft={};done(a=="gtake"?"Done. It comes out when they open the game":"Sent! 🎉")}).catch(e=>done(e.code=="permission-denied"?"Firebase said no. Add the gifts rule and log in with your admin email.":"Couldn't send. Try again."))}
+ Promise.resolve().then(()=>db.collection("gifts").doc().set({to,coins,skin,trail,msg:text,big:a=="mbig",...extra,...(a=="mbig"?{title:$("atitle").value.trim().slice(0,60),btn:$("abtnt").value.trim().slice(0,24)}:{}),at:Date.now()})).then(()=>{adraft={};done(a=="gtake"?"Done. It comes out when they open the game":"Sent! 🎉")}).catch(e=>done(e.code=="permission-denied"?"Firebase said no. Add the gifts rule and log in with your admin email.":"Couldn't send. Try again."))}
 // 📖 admin: every item in the game and how players get it (built from the real lists, so it stays right)
 function catalogHTML(){const line_=(icon,name,how)=>`<div class="row" style="justify-content:flex-start;padding:6px 10px;text-align:left"><span style="min-width:30px">${icon}</span><span><b>${name}</b><br><small>${how}</small></span></div>`,buy=n=>n?n+" 🪙":"Free",dot=c=>`<i class="dot" style="background:${c}"></i>`;
  const ball=(k,i)=>{const boss={10:3,11:4,12:5,13:6,14:7}[i];return line_(dot(DOT[i]||k[1]),k[0],(boss!==undefined?"Beat the "+BOTS[boss][0]+" bot":buy(k[2]))+(i==5?" · or the code b-is-best":"")+` · +${BONUS[i].toFixed(1)}x speed`)};
@@ -420,9 +413,11 @@ function catalogHTML(){const line_=(icon,name,how)=>`<div class="row" style="jus
 const announceCard=(title,text,btn)=>`<h2 style="overflow-wrap:anywhere">${esc(title)}</h2>${String(text).split("\n").filter(l=>l.trim()).map(l=>`<p style="overflow-wrap:anywhere">${esc(l)}</p>`).join("")}<button data-p="ok">${esc(btn||"Got it")}</button>`;
 const announceHTML=()=>`<h2>📢 Announcement</h2><p>Send to<br><select id="gto" aria-label="Send to"><option value="all">Everyone</option>${peopleOpts()}</select></p><p><input id="atitle" maxlength="60" value="✨ What's new" aria-label="Title" placeholder="Title"></p><p><textarea id="gmsg" maxlength="1000" placeholder="One thing per line" aria-label="Announcement" style="min-height:160px"></textarea></p><p><input id="abtnt" maxlength="24" value="Got it" aria-label="Button words" placeholder="Button words"></p><p>${abtn("apreview","👁️ Preview")} ${abtn("mbig","📢 Send")}</p><p>${amsg}</p><button data-a="atab:msgs">Back</button>`;
 function more(a){
+ if(a=="neon"){setNeon(!preview);return true}
+ if(a.startsWith("amt:")){if(S.adm){$("nm").value=a.slice(4);adraft.nm=a.slice(4)}return true}
  if(looks(a))return true;
  if(arcAct(a))return true;
- if(a=="redeem"){const q=$("nm").value.trim().toLowerCase();sha(q).then(h=>{if(h===PEEK){msg="👀 Preview on. Tap ← Back to leave.";setPreview(true);return}if(h!==ADMIN)return act("redeem");S.adm=true;msg="🛠️ Admin unlocked! Check the Home Screen.";save();menu()});return true}
+ if(a=="redeem"){const q=$("nm").value.trim().toLowerCase();sha(q).then(h=>{if(h!==ADMIN)return act("redeem");S.adm=true;msg="🛠️ Admin unlocked! Check the Home Screen.";save();menu()});return true}
  if(a=="admin"||a=="users"||a.startsWith("atab:")){if(!S.adm)return true;const tab=a=="users"?"users":a.startsWith("atab:")?a.slice(5):atab;
   if(view!="admin"||tab!=atab){gto=tab=="money"?"me":"all";adraft={};amsg=""}atab=tab;view="admin";people=Array.isArray(people)?people:null;menu();adminLoad();return true}
  if(a=="send"||a.startsWith("agift:")){if(!S.adm)return true;gto=a=="send"?"all":a.slice(6);adraft={};amsg="";view="send";menu();adminLoad();return true}
@@ -656,6 +651,6 @@ async function cloud(){try{const at=S.t,db=await window.claude?.use("db"),u=awai
  const d=db.doc("data/users/"+await u.id()),s=await d.get();
  if(s.exists){const c=JSON.parse(s.data().json);const mix=(a,b)=>[0,1,2,3,4].map(i=>Math.max(a?.[i]||0,b?.[i]||0)).filter(v=>v);const best=mix(c.best,S.best);if(c.t>at&&!run)S=Object.assign(fresh(),c);S.best=best;if(S.base)S.base=mix(c.base||c.best,S.base);if(!run)menu()}doc=d}catch(e){}}
 addEventListener("resize",()=>{if(!run)size()});
-size();menu();autoGuest();cloud();news();if(!navigator.onLine)noNet();document.addEventListener("visibilitychange",async()=>{if(document.hidden||run)return;try{const t=await(await fetch("index.html",{cache:"no-store"})).text(),m=t.match(/id="ver">([^<]+)</);if(m&&m[1]!=="Update 39.5.3"&&!run)location.reload()}catch(e){}});try{navigator.serviceWorker?.register("sw.js").catch(()=>{})}catch(e){}requestAnimationFrame(loop);
+size();menu();autoGuest();cloud();news();if(!navigator.onLine)noNet();document.addEventListener("visibilitychange",async()=>{if(document.hidden||run)return;try{const t=await(await fetch("index.html",{cache:"no-store"})).text(),m=t.match(/id="ver">([^<]+)</);if(m&&m[1]!=="Update 40.0"&&!run)location.reload()}catch(e){}});try{navigator.serviceWorker?.register("sw.js").catch(()=>{})}catch(e){}requestAnimationFrame(loop);
 })();
 </script></body></html>
