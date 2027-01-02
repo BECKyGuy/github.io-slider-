@@ -68,7 +68,7 @@ html.neon #menu #sq{background:#0d0520;color:#fff;box-shadow:inset 0 0 0 2px var
 <div id="replay"><h1 id="rtitle"></h1><canvas id="rcv" aria-label="Replay"></canvas><p>Slow motion replay</p><button id="rskip" type="button">Skip ⏭</button></div><div id="toast" role="status"><img src="slider-icon.png" alt=""><div><b>Slider<i>now</i></b><span></span></div></div><div id="hud"><span><button id="lo" type="button" style="display:none;padding:4px 8px;margin:-4px 6px -4px -6px;font-size:12px">↩ Login</button><span id="sc"></span></span><span style="white-space:nowrap;flex:none;padding-left:6px"><span id="co"></span> <button id="pz" style="display:none;padding:4px 12px;margin:-4px 0 -4px 6px" aria-label="Pause">⏸</button><button id="qz" type="button" style="display:none;padding:4px 10px;margin:-4px 0 -4px 6px;background:#ff3b30;color:#fff" aria-label="Quit game">✖</button></span></div>
 <div id="wrap"><canvas id="cv"></canvas><div id="menu"></div></div>
 <input id="sl" type="range" min="0" max="1000" value="500" aria-label="Move ball">
-<div id="ver">Update 41.0.2</div>
+<div id="ver">Update 41.1</div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" crossorigin="anonymous"></script>
@@ -126,17 +126,17 @@ const CODES={"b-is-best":["White ball unlocked!",()=>{if(!S.own.includes(5))S.ow
 let forgot=false;
 let vs=null,codes={},invite=null,unsubIn=null,unsubM=null,board=null,vmsg="",mine=true;
 const clean=t=>String(t??"").replace(/[<>&"]/g,""),low=t=>String(t).trim().toLowerCase().replace(/\//g,"");
-const NEWS=[["🎵 Songs",["🔍 Search popular songs and play them","⭐ Keep your favorites. They play while you game"]],["📖 New Guide",["✖ Quit button next to pause","👉 See what is next for you","🗺️ Follow your road map","🎁 Tap a picture to see how to get things","↩️ The Login button is only on the Home Screen"]],["🌍 New Worlds",["🏝️ Island Adventure: 6 islands, 30 levels and bosses","⭐ Earn stars and spend them in the star shop","🏙️ Slider City: build a town that earns coins","🚚 Do delivery jobs and 👀 visit other towns","✨ 3 new trails to earn"]],["📨 Also",["📨 Your messages are saved in Settings"]]];
+const NEWS=[["🎵 Songs",["📻 The admin can play a song for everyone","🔍 Search popular songs and play them","⭐ Keep your favorites. They play while you game"]],["📖 New Guide",["✖ Quit button next to pause","👉 See what is next for you","🗺️ Follow your road map","🎁 Tap a picture to see how to get things","↩️ The Login button is only on the Home Screen"]],["🌍 New Worlds",["🏝️ Island Adventure: 6 islands, 30 levels and bosses","⭐ Earn stars and spend them in the star shop","🏙️ Slider City: build a town that earns coins","🚚 Do delivery jobs and 👀 visit other towns","✨ 3 new trails to earn"]],["📨 Also",["📨 Your messages are saved in Settings"]]];
 const pop=document.createElement("div");pop.style.cssText="position:fixed;inset:0;display:none;background:#000b;z-index:9;align-items:center;justify-content:center;text-align:center;padding:20px";document.body.appendChild(pop);
 const show=h=>{pop.innerHTML=`<div style="background:var(--bg);border:2px solid var(--ln);border-radius:18px;padding:18px;width:100%;max-height:100%;overflow:auto">${h}</div>`;pop.style.display="flex"};
 const hide=()=>{pop.style.display="none";pop.innerHTML=""};
 let toastT=0,hadOn=[];
 const toast=(t,ms=4000)=>{const e=$("toast");e.querySelector("span").textContent=t;e.style.display="none";void e.offsetWidth;e.style.display="flex";clearTimeout(toastT);toastT=setTimeout(()=>e.style.display="none",ms)};
-function news(){let seen;try{seen=localStorage.getItem("slider-seen")}catch(e){}if(seen!=="41.0.2")show(`<h2>✨ What's new in Update 41.0.2</h2>${NEWS.map(([h,l])=>`<h3 style="margin:12px 0 2px">${h}</h3>${l.map(n=>`<p style="margin:5px 0;font-size:14px">${n}</p>`).join("")}`).join("")}<button data-p="ok" style="position:sticky;bottom:0;width:100%;margin:10px 0 0">Got it</button>`)}
+function news(){let seen;try{seen=localStorage.getItem("slider-seen")}catch(e){}if(seen!=="41.1")show(`<h2>✨ What's new in Update 41.1</h2>${NEWS.map(([h,l])=>`<h3 style="margin:12px 0 2px">${h}</h3>${l.map(n=>`<p style="margin:5px 0;font-size:14px">${n}</p>`).join("")}`).join("")}<button data-p="ok" style="position:sticky;bottom:0;width:100%;margin:10px 0 0">Got it</button>`)}
 pop.onclick=async e=>{const p=e.target.dataset.p;if(!p)return;hide();
  if(p=="stay"){asking=false;last=performance.now();return}
  if(p=="quit"){asking=false;return quitGame()}
- if(p=="ok"){try{localStorage.setItem("slider-seen","41.0.2")}catch(x){}}
+ if(p=="ok"){try{localStorage.setItem("slider-seen","41.1")}catch(x){}}
  if(p=="no"&&invite){db.collection("matches").doc(invite).update({status:"no"}).catch(()=>{});delete codes[invite];invite=null}};
 const post=()=>{if(db&&S.uid&&S.best[0])db.collection("scores").doc(S.uid).set({name:S.user,lines:S.best[0]},{merge:true}).catch(()=>{})};
 async function claim(){const d=db.collection("names").doc(low(S.user));const n=await d.get();if(!n.exists){await d.set({uid:S.uid});mine=true}else mine=n.data().uid===S.uid}
@@ -148,7 +148,7 @@ function takeGifts(){if(run||!S.uid||view!="home"||S.ask||S.aa||pop.style.displa
  const what=[coins?coins+" 🪙":"",...skins.map(n=>n+" skin"),...trails.map(n=>n+" trail"),...more_].filter(Boolean);snd(660,880,1100);toast([what.length?"🎁 You got "+what.join(" and "):"",lost?"💸 "+lost+" 🪙 was taken":"",...notes.map(n=>"💬 "+n)].filter(Boolean).join(" · "),8000);menu()}
 function listen(){unsubIn?.();claim().catch(()=>{});post();postMe();if(S.daily?.d==today())postDaily();if(Object.keys(S.ar||{}).length)postArc();
  listenWatch();listenChat();listenSug();listenWorlds();
- unsubG?.();gifts=[];unsubG=db.collection("gifts").where("to","in",[S.uid,"all"]).onSnapshot(q=>{gifts=q.docs.map(d=>({...d.data(),id:d.id}));takeGifts()},()=>{});
+ listenRadio();unsubG?.();gifts=[];unsubG=db.collection("gifts").where("to","in",[S.uid,"all"]).onSnapshot(q=>{gifts=q.docs.map(d=>({...d.data(),id:d.id}));takeGifts()},()=>{});
  unsubIn=db.collection("matches").where("host","==",S.uid).onSnapshot(q=>q.docs.forEach(d=>{const m=d.data(),id=d.id;if(Date.now()-m.at>120000)return;
   if(m.status=="ask"&&S.cur&&!run){d.ref.update({status:"no"}).catch(()=>{});return}
   if(m.status=="ask"&&!codes[id]&&!run&&!vs){codes[id]=String(1000+Math.floor(Math.random()*9000));invite=id;show(`<h2>⚔️ ${clean(m.guestName)} wants to play!</h2><p>Tell them this code:</p><h1 style="font-size:46px">${codes[id]}</h1><button data-p="no">No thanks</button>`)}
@@ -267,7 +267,7 @@ const moneyTab=()=>`<p>You have ${S.coins} 🪙</p><p>Whose money?<br><select id
 function msgsTab(){const onoff=(a,on)=>abtn(a,on?"ON":"OFF",on?"background:#34c759;color:#000":"opacity:.65");
  return `<p>Send to<br><select id="gto" aria-label="Send to"><option value="all">Everyone</option>${peopleOpts()}</select></p><p><textarea id="gmsg" maxlength="300" placeholder="Your message" aria-label="Message"></textarea></p><p>${abtn("mmsg","💬 Send message")} ${abtn("ghist","📜 Sent history")}</p><p>${abtn("announce","📢 Broadcast announcement")}</p><p>${amsg}</p><div class="row" style="padding:8px 10px"><span>💬 Chat</span><span>${onoff("ctoggle",chatOn)} ${abtn("chat","Open")}</span></div><div class="row" style="padding:8px 10px"><span>💡 Ideas</span><span>${onoff("stoggle",sugOn)} ${abtn("slist","Read"+red(sugNew()))}</span></div>`}
 function adminHTML(){const tab=(k,a,t)=>abtn(a,t,atab==k?"":"opacity:.55");
- return `<h2>🛠️ Admin</h2><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:0 0 10px">${tab("users","users","👥<br>Users")}${tab("msgs","atab:msgs","💬"+red(sugNew())+"<br>Messages")}${tab("money","atab:money","🪙<br>Money")}${tab("isle","atab:isle","🏝️<br>Island")}${tab("cty","atab:cty","🏙️<br>City")}</div>${atab=="isle"?islTab():atab=="cty"?cityTab():atab=="money"?moneyTab():atab=="msgs"?msgsTab():usersTab()}<p style="margin-bottom:30px">${abtn("catalog","📖 All items")} <button data-a="home">Back</button></p>`}
+ return `<h2>🛠️ Admin</h2><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:0 0 10px">${tab("users","users","👥<br>Users")}${tab("msgs","atab:msgs","💬"+red(sugNew())+"<br>Messages")}${tab("money","atab:money","🪙<br>Money")}${tab("isle","atab:isle","🏝️<br>Island")}${tab("cty","atab:cty","🏙️<br>City")}</div>${atab=="isle"?islTab():atab=="cty"?cityTab():atab=="money"?moneyTab():atab=="msgs"?msgsTab():usersTab()}<p style="margin-bottom:30px">${abtn("catalog","📖 All items")} ${abtn("codes","🔑 Codes")} ${abtn("songs","📻 Music")} <button data-a="home">Back</button></p>`}
 // keep what is being typed when the screen redraws
 function adminKeep(){for(const id of ["gto","nm","gmsg","gsk","gtr","gsh","nstar","ncash","gun","gbl","atitle","abtnt"]){const e=$(id);if(!e)continue;const v=id=="gto"?gto:adraft[id];if(v!==undefined){const was=e.value;e.value=v;if(e.value!==String(v))e.value=was}}}
 const adminLoad=()=>{loadUsers().then(()=>{if((view=="admin"||view=="send"||view=="announce")&&!run)menu()})};
@@ -349,7 +349,7 @@ function watchDraw(){const c=$("wc"),t=$("wt");if(!c||!t||!wid)return;const f=wf
 const watchHTML=()=>`<h2>👀 ${esc(wname)}</h2><p id="wt">Connecting…</p><canvas id="wc" style="display:none;position:static;width:auto;height:auto;max-width:86%;max-height:52vh;margin:0 auto;border:2px solid var(--ln);border-radius:14px"></canvas><p><button data-a="wlist">Back</button></p>`;
 const wlistHTML=()=>`<h2>👀 Watch players</h2>`+(!navigator.onLine?"<p>📶 No internet</p>":people===null?"<p>Loading…</p>":typeof people=="string"?`<p>${people}</p>`:people.filter(u=>u.id!==S.uid).map(u=>`<p><button data-a="watch:${esc(u.id).replace(/"/g,"&quot;")}" style="width:80%">${esc(u.name||"Player")}</button></p>`).join("")||"<p>No other players yet.</p>")+`<button data-a="admin">Back</button>`;
 // one clear message for everybody when something needs the internet
-const NEEDS_NET=/^(towns|ghist|wsw|vs|world|today|arcboard|users|send|gsend|mmsg|mbig|announce|wlist|watch|chat|csend|ctoggle|cdel|suggest|ssend|stoggle|slist|sdel|challenge|guess|reset|uname)(:|$)/;
+const NEEDS_NET=/^(radio|radiostop|towns|ghist|wsw|vs|world|today|arcboard|users|send|gsend|mmsg|mbig|announce|wlist|watch|chat|csend|ctoggle|cdel|suggest|ssend|stoggle|slist|sdel|challenge|guess|reset|uname)(:|$)/;
 const noNet=()=>toast("📶 No internet");
 {const e=$("toast");let from=null,dx=0,dy=0;
  const move=(x,y,o)=>{e.style.transform=`translate(calc(-50% + ${x}px),${y}px)`;e.style.opacity=o};
@@ -675,25 +675,48 @@ function askApple(url){return fetch(url).then(q=>{if(!q.ok)throw 0;return q.json
 function findSongs(){songQ=($("sq")?.value||"").trim().slice(0,60);if(!songQ)return;const mine_=++finding;found="wait";menu();
  askApple("https://itunes.apple.com/search?entity=song&explicit=No&limit=25&term="+encodeURIComponent(songQ)).then(v=>{if(mine_!=finding)return;found=(v.results||[]).filter(q=>q.trackExplicitness!="explicit").map(cleanSong).filter(Boolean)}).catch(()=>{if(mine_==finding)found="error"}).then(()=>{if(mine_==finding&&view=="songs"&&!run)menu()})}
 function playSong(o){if(S.mute){toast("🔇 Sound is off. Turn it on in Settings.");return}
+ if(radio&&!radioOff){if(o.id!=radio.id){toast("📻 Admin music is on. Tap ⏹ to stop it for you.");return}if(!player.paused){radioOff=true;player.pause();return}}
+ if(radio&&o.id==radio.id)radioOff=false;
  if(song?.id==o.id&&!player.paused){player.pause();return}
  if(song?.id!=o.id){if(!navigator.onLine){noNet();return}song=o;player.src=o.url}
  Promise.resolve(player.play()).catch(x=>{if(x?.name!="AbortError"&&song===o){song=null;toast("That song wouldn't play. Search for it again.")}if(view=="songs"&&!run)menu()})}
-const stopSong=()=>{player.pause();player.removeAttribute("src");song=null};
+const stopSong=()=>{if(radio)radioOff=true;player.pause();player.removeAttribute("src");song=null};
 for(const ev of["play","pause"])player.addEventListener(ev,()=>{if((view=="songs"||view=="home")&&!run&&!S.ask)menu()});
 // leaving the app pauses the song, coming back carries on
-document.addEventListener("visibilitychange",()=>{if(document.hidden){songAway=playing();player.pause()}else if(songAway&&song&&!S.mute){songAway=false;Promise.resolve(player.play()).catch(()=>{})}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){songAway=playing();player.pause()}else if(songAway&&song&&!S.mute){songAway=false;Promise.resolve(player.play()).catch(()=>{})}if(!document.hidden)tryRadio()});
 const songRow=(o,key)=>{const on=song?.id==o.id&&playing(),kept=mySongs().some(q=>q.id==o.id);
- return `<div class="row song">${o.art?`<img src="${att(o.art)}" alt="">`:"<span>🎵</span>"}<div><b>${esc(o.n)}</b><small>${esc(o.by)}</small>${o.page?`<a href="${att(o.page)}" target="_blank" rel="noopener">Full song ↗</a>`:""}</div><button data-a="splay:${key}" aria-label="${on?"Pause":"Play"}">${on?"⏸":"▶"}</button><button data-a="sstar:${key}" aria-label="${kept?"Remove from my songs":"Save to my songs"}">${kept?"★":"☆"}</button></div>`};
+ return `<div class="row song">${o.art?`<img src="${att(o.art)}" alt="">`:"<span>🎵</span>"}<div><b>${esc(o.n)}</b><small>${esc(o.by)}</small>${o.page?`<a href="${att(o.page)}" target="_blank" rel="noopener">Full song ↗</a>`:""}</div><button data-a="splay:${key}" aria-label="${on?"Pause":"Play"}">${on?"⏸":"▶"}</button><button data-a="sstar:${key}" aria-label="${kept?"Remove from my songs":"Save to my songs"}">${kept?"★":"☆"}</button>${S.adm?`<button data-a="radio:${key}" aria-label="Play for everybody">📻</button>`:""}</div>`};
 const nowBar=()=>song?`<div class="row song"><div><small>${playing()?"Now playing":"Paused"}</small><b>${esc(song.n)}</b></div><button data-a="splay:now" aria-label="${playing()?"Pause":"Play"}">${playing()?"⏸":"▶"}</button><button data-a="sstop" aria-label="Stop">⏹</button></div>`:"";
 function songsHTML(){const kept=mySongs();
- return `<h2>🎵 Songs</h2><p><input id="sq" maxlength="60" placeholder="Song or singer" aria-label="Song or singer" enterkeyhint="search" autocorrect="off" value="${att(songQ)}"><br><button data-a="sfind">🔍 Search</button></p>${nowBar()}`
+ return `<h2>🎵 Songs</h2><p><input id="sq" maxlength="60" placeholder="Song or singer" aria-label="Song or singer" enterkeyhint="search" autocorrect="off" value="${att(songQ)}"><br><button data-a="sfind">🔍 Search</button></p>${S.adm?`<p><small>📻 plays a song for everybody (up to 30 minutes).</small><br><button data-a="radiostop">⏹ Stop for everybody</button></p>`:""}${nowBar()}`
  +(found=="wait"?"<p>Searching…</p>":found=="error"?"<p>Couldn't reach Apple's song search. Wait a minute and try again.</p>":Array.isArray(found)?found.length?found.map((o,i)=>songRow(o,"f"+i)).join(""):"<p>No songs found. Try other words.</p>":"")
  +`<h3>⭐ My songs</h3>${kept.length?kept.map((o,i)=>songRow(o,"m"+i)).join(""):"<p><small>Tap ☆ on a song to keep it here.</small></p>"}<p><small>About 30 seconds of each song, on repeat, from Apple Music.</small></p><p><button data-a="home">Back</button></p>`}
 const songPick=k=>k=="now"?song:k[0]=="m"?mySongs()[+k.slice(1)]:Array.isArray(found)?found[+k.slice(1)]:null;
 $("menu").addEventListener("input",e=>{if(e.target.id=="sq")songQ=e.target.value});
 $("menu").addEventListener("keydown",e=>{if(e.key=="Enter"&&e.target.id=="sq"){e.preventDefault();e.target.blur();findSongs()}});
 
+// 📻 Admin music: one song for everybody (config/music). Their own song waits until it stops
+let radio=null,radioAt=0,radioOff=false,beforeRadio=null,unsubMu=null;
+const RADIO_MS=30*60000;
+function tryRadio(){if(!radio||radioOff||S.mute||document.hidden||!player.paused)return;
+ if(song?.id!=radio.id){song=radio;player.src=radio.url}
+ const at=radioAt;Promise.resolve(player.play()).catch(x=>{if(x?.name=="NotAllowedError"&&at==radioAt&&radio)toast("📻 Tap anywhere to hear the music")})}
+function setRadio(v){const o=v&&v.on&&Date.now()-Number(v.at)<RADIO_MS?cleanSong(v.song):null;
+ if(o){if(radio&&radioAt==v.at)return;if(!radio)beforeRadio=song;radio=o;radioAt=v.at;radioOff=false;player.pause();toast("📻 Admin is playing: "+o.n);tryRadio()}
+ else{if(!radio)return;const mineNow=song&&song.id!=radio.id;radio=null;radioAt=0;if(!mineNow){stopSong();if(beforeRadio){song=beforeRadio;player.src=song.url}}beforeRadio=null}
+ if((view=="songs"||view=="home")&&!run&&!S.ask)menu()}
+function listenRadio(){unsubMu?.();unsubMu=db.collection("config").doc("music").onSnapshot(d=>setRadio(d.exists?d.data():null),()=>setRadio(null))}
+const stopRadio=()=>{unsubMu?.();unsubMu=null;setRadio(null)};
+setInterval(()=>{if(radio&&Date.now()-radioAt>=RADIO_MS)setRadio(null)},5000);
+for(const ev of["pointerdown","touchend"])addEventListener(ev,()=>tryRadio());
+function sendRadio(o){if(!db){toast("You need internet for this");return}const on=!!o;
+ db.collection("config").doc("music").set(on?{on,song:o,at:Date.now()}:{on,at:Date.now()}).then(()=>{toast(on?"📻 Playing for everybody":"📻 Stopped for everybody")}).catch(e=>toast(e.code=="permission-denied"?"Only the admin email can do that":"Couldn't do that. Try again."))}
+const codesHTML=()=>`<h2>🔑 Codes</h2><p><small>Typed in Settings → Redeem.</small></p>${Object.entries(CODES).map(([k,v])=>row(`<b>${esc(k)}</b><br><small>${esc(v[0])}</small>`,"")).join("")}${row("<b>Your admin code</b><br><small>Turns admin on. Type it again to turn admin off. It isn't written here, so nobody can read it from the game's files.</small>","")}<p><button data-a="admin">Back</button></p>`;
+
 function more(a){
+ if(a=="codes"){if(S.adm){view="codes";menu()}return true}
+ if(a=="radiostop"){if(S.adm)sendRadio(null);return true}
+ if(a.startsWith("radio:")){const o=S.adm&&songPick(a.slice(6));if(o)sendRadio(o);return true}
  if(a=="songs"){view="songs";menu();return true}
  if(a=="sfind"){findSongs();return true}
  if(a.startsWith("splay:")){const o=songPick(a.slice(6));if(o){playSong(o);menu()}return true}
@@ -710,7 +733,7 @@ function more(a){
  if(a.startsWith("amt:")){if(S.adm){$("nm").value=a.slice(4);adraft.nm=a.slice(4)}return true}
  if(looks(a))return true;
  if(arcAct(a))return true;
- if(a=="redeem"){const q=$("nm").value.trim().toLowerCase();sha(q).then(h=>{if(h!==ADMIN)return act("redeem");S.adm=true;msg="🛠️ Admin unlocked! Check the Home Screen.";save();menu()});return true}
+ if(a=="redeem"){const q=$("nm").value.trim().toLowerCase();sha(q).then(h=>{if(h!==ADMIN)return act("redeem");if(S.adm){if(radio)sendRadio(null);stopWatch();chatDel=false;unsubSLast?.();unsubSLast=null;sugLast=0;S.adm=false;msg="🔒 Admin turned off."}else{S.adm=true;msg="🛠️ Admin unlocked! Check the Home Screen."}save();menu()});return true}
  if(a=="admin"||a=="users"||a.startsWith("atab:")){if(!S.adm)return true;const tab=a=="users"?"users":a.startsWith("atab:")?a.slice(5):atab;
   if(view!="admin"||tab!=atab){gto=tab=="money"||tab=="isle"||tab=="cty"?"me":"all";adraft={};amsg="";armed=""}atab=tab;view="admin";people=Array.isArray(people)?people:null;menu();adminLoad();return true}
  if(a=="send"||a.startsWith("agift:")){if(!S.adm)return true;gto=a=="send"?"all":a.slice(6);adraft={};amsg="";view="send";menu();adminLoad();return true}
@@ -798,7 +821,7 @@ async function logout(){if(run||!S.user)return;if(S.guest){stash();S=fresh();sco
  if(!navigator.onLine||!doc)return stay();leaving=true;
  const sent=await Promise.race([doc.set({json:JSON.stringify(S)}).then(()=>true,()=>false),new Promise(f=>setTimeout(()=>f(false),5000))]);leaving=false;
  if(!sent)return stay();if(S.uid!==old||run)return;
- doc=null;unsubIn?.();unsubG?.();unsubW?.();watchedTill=0;stopWatch();unsubCfg?.();stopChat();chatOn=false;unsubSCfg?.();sugOn=false;sugList=null;stopDots();stopWorlds();gifts=[];unsubM?.();vs=null;invite=null;codes={};S=fresh();score=0;signup=false;note="";view="home";save();menu();if(!working&&!S.uid&&auth?.currentUser?.uid===old)auth.signOut()}
+ doc=null;unsubIn?.();unsubG?.();unsubW?.();watchedTill=0;stopWatch();unsubCfg?.();stopChat();chatOn=false;unsubSCfg?.();sugOn=false;sugList=null;stopDots();stopWorlds();stopRadio();gifts=[];unsubM?.();vs=null;invite=null;codes={};S=fresh();score=0;signup=false;note="";view="home";save();menu();if(!working&&!S.uid&&auth?.currentUser?.uid===old)auth.signOut()}
 if(!S.uid&&!S.guest)S.user=null;
 auth?.onAuthStateChanged(async u=>{if(working)return;
  if(u){if(!S.guest&&(!S.uid||u.uid===S.uid)){try{await sync(u);save()}catch(e){}if(!run)menu()}}
@@ -930,6 +953,7 @@ function menu(){const m=$("menu");document.documentElement.classList.toggle("wor
  else if(view=="wlist"&&S.adm)m.innerHTML=wlistHTML();
  else if(view=="announce"&&S.adm){m.innerHTML=announceHTML();adminKeep()}
  else if(view=="catalog"&&S.adm)m.innerHTML=catalogHTML();
+ else if(view=="codes"&&S.adm)m.innerHTML=codesHTML();
  else if(view=="send"&&S.adm){m.innerHTML=sendHTML();adminKeep()}
  else if(WORLDV.includes(view))m.innerHTML=worldsPage();
  else if(view=="inbox")m.innerHTML=inboxHTML();
@@ -959,6 +983,6 @@ async function cloud(){try{const at=S.t,db=await window.claude?.use("db"),u=awai
  const d=db.doc("data/users/"+await u.id()),s=await d.get();
  if(s.exists){const c=JSON.parse(s.data().json);const mix=(a,b)=>[0,1,2,3,4].map(i=>Math.max(a?.[i]||0,b?.[i]||0)).filter(v=>v);const best=mix(c.best,S.best);if(c.t>at&&!run)S=Object.assign(fresh(),c);S.best=best;if(S.base)S.base=mix(c.base||c.best,S.base);if(!run)menu()}doc=d}catch(e){}}
 addEventListener("resize",()=>{if(!run)size()});
-size();menu();autoGuest();cloud();news();if(!navigator.onLine)noNet();document.addEventListener("visibilitychange",async()=>{if(document.hidden||run)return;try{const t=await(await fetch("index.html",{cache:"no-store"})).text(),m=t.match(/id="ver">([^<]+)</);if(m&&m[1]!=="Update 41.0.2"&&!run)location.reload()}catch(e){}});try{navigator.serviceWorker?.register("sw.js").catch(()=>{})}catch(e){}requestAnimationFrame(loop);
+size();menu();autoGuest();cloud();news();if(!navigator.onLine)noNet();document.addEventListener("visibilitychange",async()=>{if(document.hidden||run)return;try{const t=await(await fetch("index.html",{cache:"no-store"})).text(),m=t.match(/id="ver">([^<]+)</);if(m&&m[1]!=="Update 41.1"&&!run)location.reload()}catch(e){}});try{navigator.serviceWorker?.register("sw.js").catch(()=>{})}catch(e){}requestAnimationFrame(loop);
 })();
 </script></body></html>
