@@ -47,11 +47,22 @@ html.world #menu{background-color:#06253f;background-image:radial-gradient(circl
 .isle{border-radius:18px;padding:8px 6px;margin:8px 0;text-shadow:0 1px 3px #000c;color:#fff}.isle>div{display:grid;grid-template-columns:repeat(5,1fr);gap:5px;margin:6px 0}.isle button{margin:0;padding:8px 0;min-width:0;font-size:18px}.isle button small{display:block;font-size:11px;color:#ffd633}
 .lots{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:8px;background:#3c8f4a;border-radius:16px}.lot{margin:0;padding:6px 0;min-width:0;min-height:64px}.lot span{font-size:28px}.lot small{display:block;font-size:9px}.lot:disabled{opacity:1}
 #tname{font:inherit;font-size:18px;padding:10px;border-radius:12px;border:0;width:80%;user-select:text;-webkit-user-select:text}
+html #menu.dark{background-color:#07020f;background-image:linear-gradient(transparent 55%,#ff2bd624),linear-gradient(90deg,#ff2bd61f 1px,transparent 1px),linear-gradient(#22f3ff1a 1px,transparent 1px);background-size:100% 100%,40px 40px,40px 40px;color:#eafcff;padding-bottom:34px}
+.gd h2{color:#fff;text-shadow:0 0 6px #22f3ff,0 0 18px #22f3ff}
+html #menu .gd button{background:#150a2e;color:#fff;box-shadow:inset 0 0 0 2px #22f3ff,0 0 9px #22f3ff;text-shadow:none}
+html #menu .gd button.on{background:#22f3ff;color:#07020f}
+.gtabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:4px 0 12px}.gtabs button{margin:0;padding:10px 2px;min-width:0;font-size:14px}
+.road{text-align:left;margin:14px 4px}.rn{display:flex;gap:12px;position:relative;padding-bottom:16px}.rn i{font-style:normal;width:46px;height:46px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;background:#150a2e;box-shadow:inset 0 0 0 2px #22f3ff,0 0 12px #22f3ff;z-index:1}
+.rn:not(:last-child)::before{content:'';position:absolute;left:22px;top:46px;bottom:0;width:3px;background:#22f3ff66}.rn small{opacity:.85}.rn.here i{background:#ff2bd6;box-shadow:0 0 14px #ff2bd6}.rn.lock i{box-shadow:inset 0 0 0 2px #ffffff55}.rn.lock div{opacity:.7}
+.gtiles{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin:12px 0}.gtiles button{margin:0;padding:10px 2px;min-width:0}.gtiles span{display:block;font-size:28px}
+.gc{background:#12082aee;border-radius:14px;box-shadow:inset 0 0 0 1px #22f3ff;padding:10px 12px;margin:9px 0;text-align:left}.gc p{margin:10px 0}.gc small{opacity:.85}
+.gnext{text-align:center;box-shadow:inset 0 0 0 2px #ff2bd6,0 0 10px #ff2bd6}.gr{float:right;color:#ffd633;font-weight:700}
+.gbar{height:10px;border-radius:6px;background:#ffffff22;margin:7px 0 5px;overflow:hidden}.gbar i{display:block;height:100%;background:linear-gradient(90deg,#22f3ff,#ff2bd6)}
 </style></head><body>
 <div id="replay"><h1 id="rtitle"></h1><canvas id="rcv" aria-label="Replay"></canvas><p>Slow motion replay</p><button id="rskip" type="button">Skip ⏭</button></div><div id="toast" role="status"><img src="slider-icon.png" alt=""><div><b>Slider<i>now</i></b><span></span></div></div><div id="hud"><span><button id="lo" type="button" style="display:none;padding:4px 8px;margin:-4px 6px -4px -6px;font-size:12px">↩ Login</button><span id="sc"></span></span><span><span id="co"></span> <button id="pz" style="display:none;padding:4px 12px;margin:-4px 0 -4px 6px" aria-label="Pause">⏸</button></span></div>
 <div id="wrap"><canvas id="cv"></canvas><div id="menu"></div></div>
 <input id="sl" type="range" min="0" max="1000" value="500" aria-label="Move ball">
-<div id="ver">Update 40.1</div>
+<div id="ver">Update 40.2.1</div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" crossorigin="anonymous"></script>
@@ -109,15 +120,15 @@ const CODES={"b-is-best":["White ball unlocked!",()=>{if(!S.own.includes(5))S.ow
 let forgot=false;
 let vs=null,codes={},invite=null,unsubIn=null,unsubM=null,board=null,vmsg="",mine=true;
 const clean=t=>String(t??"").replace(/[<>&"]/g,""),low=t=>String(t).trim().toLowerCase().replace(/\//g,"");
-const NEWS=[["🌍 New Worlds",["🏝️ Island Adventure: 6 islands, 30 levels and bosses","⭐ Earn stars and spend them in the star shop","🏙️ Slider City: build a town that earns coins","🚚 Do delivery jobs and 👀 visit other towns","✨ 3 new trails to earn"]],["📨 Also",["📨 Your messages are saved in Settings"]]];
+const NEWS=[["📖 New Guide",["👉 See what is next for you","🗺️ Follow your road map","🎁 Tap a picture to see how to get things","↩️ The Login button is only on the Home Screen"]],["🌍 New Worlds",["🏝️ Island Adventure: 6 islands, 30 levels and bosses","⭐ Earn stars and spend them in the star shop","🏙️ Slider City: build a town that earns coins","🚚 Do delivery jobs and 👀 visit other towns","✨ 3 new trails to earn"]],["📨 Also",["📨 Your messages are saved in Settings"]]];
 const pop=document.createElement("div");pop.style.cssText="position:fixed;inset:0;display:none;background:#000b;z-index:9;align-items:center;justify-content:center;text-align:center;padding:20px";document.body.appendChild(pop);
 const show=h=>{pop.innerHTML=`<div style="background:var(--bg);border:2px solid var(--ln);border-radius:18px;padding:18px;width:100%;max-height:100%;overflow:auto">${h}</div>`;pop.style.display="flex"};
 const hide=()=>{pop.style.display="none";pop.innerHTML=""};
 let toastT=0,hadOn=[];
 const toast=(t,ms=4000)=>{const e=$("toast");e.querySelector("span").textContent=t;e.style.display="none";void e.offsetWidth;e.style.display="flex";clearTimeout(toastT);toastT=setTimeout(()=>e.style.display="none",ms)};
-function news(){let seen;try{seen=localStorage.getItem("slider-seen")}catch(e){}if(seen!=="40.1")show(`<h2>✨ What's new in Update 40.1</h2>${NEWS.map(([h,l])=>`<h3 style="margin:12px 0 2px">${h}</h3>${l.map(n=>`<p style="margin:5px 0;font-size:14px">${n}</p>`).join("")}`).join("")}<button data-p="ok" style="position:sticky;bottom:0;width:100%;margin:10px 0 0">Got it</button>`)}
+function news(){let seen;try{seen=localStorage.getItem("slider-seen")}catch(e){}if(seen!=="40.2.1")show(`<h2>✨ What's new in Update 40.2.1</h2>${NEWS.map(([h,l])=>`<h3 style="margin:12px 0 2px">${h}</h3>${l.map(n=>`<p style="margin:5px 0;font-size:14px">${n}</p>`).join("")}`).join("")}<button data-p="ok" style="position:sticky;bottom:0;width:100%;margin:10px 0 0">Got it</button>`)}
 pop.onclick=async e=>{const p=e.target.dataset.p;if(!p)return;hide();
- if(p=="ok"){try{localStorage.setItem("slider-seen","40.1")}catch(x){}}
+ if(p=="ok"){try{localStorage.setItem("slider-seen","40.2.1")}catch(x){}}
  if(p=="no"&&invite){db.collection("matches").doc(invite).update({status:"no"}).catch(()=>{});delete codes[invite];invite=null}};
 const post=()=>{if(db&&S.uid&&S.best[0])db.collection("scores").doc(S.uid).set({name:S.user,lines:S.best[0]},{merge:true}).catch(()=>{})};
 async function claim(){const d=db.collection("names").doc(low(S.user));const n=await d.get();if(!n.exists){await d.set({uid:S.uid});mine=true}else mine=n.data().uid===S.uid}
@@ -196,7 +207,7 @@ const ready=()=>MI.some(([k,need,,],i)=>mi()[k]>=need&&!mi().got.includes(i))||(
 const tile=(a,i,t,dot)=>`<button data-a="${a}" style="margin:0;padding:12px 4px;position:relative"><span style="font-size:28px">${i}</span><br>${t}${dot?'<i class="dot" style="position:absolute;top:6px;right:0;width:14px;height:14px;background:#ff3344"></i>':""}</button>`;
 const hub=(t,h,to="home")=>`<h2>${t}</h2>${h}<p><button data-a="${to}">Back</button></p>`;
 const big=(a,t,dis)=>`<p><button data-a="${a}" style="width:80%" ${dis?"disabled":""}>${t}</button></p>`;
-function homeHTML(){return `<img src="slider-icon.png?v=25" alt="" style="width:64px"><h1 style="margin:4px">Slider</h1><p style="margin:6px">${score?`Level ${lv(score)} · ${score} lines, +${earned} 🪙`:"Slide to the holes. Don’t get pushed off the top!"}</p><button data-a="play" style="width:90%;font-size:22px">${S.cur?"▶ Continue level "+lv(S.cur.score):"▶ Play"}</button>${S.gift!==today()?`<br><button data-a="gift">🎁 Free daily gift</button>`:""}<br><button data-a="arcade">🕹️ More games</button> <button data-a="worlds">🌍 New Worlds</button>${chatOn&&!S.guest?` <button data-a="chat">💬 Chat${red(chatNew())}</button>`:""}${sugOn&&!S.guest?` <button data-a="suggest">💡 Suggest</button>`:""}${S.adm?`<br><button data-a="admin">🛠️ Admin${red(sugNew())}</button>`:""}
+function homeHTML(){return `<img src="slider-icon.png?v=25" alt="" style="width:64px"><h1 style="margin:4px">Slider</h1><p style="margin:6px">${score?`Level ${lv(score)} · ${score} lines, +${earned} 🪙`:"Slide to the holes. Don’t get pushed off the top!"}</p><button data-a="play" style="width:90%;font-size:22px">${S.cur?"▶ Continue level "+lv(S.cur.score):"▶ Play"}</button>${S.gift!==today()?`<br><button data-a="gift">🎁 Free daily gift</button>`:""}<br><button data-a="arcade">🕹️ More games</button> <button data-a="worlds">🌍 New Worlds</button><br><button data-a="guide">📖 Guide</button>${chatOn&&!S.guest?` <button data-a="chat">💬 Chat${red(chatNew())}</button>`:""}${sugOn&&!S.guest?` <button data-a="suggest">💡 Suggest</button>`:""}${S.adm?`<br><button data-a="admin">🛠️ Admin${red(sugNew())}</button>`:""}
 <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:10px 0">${tile("modes","🎮","Modes")}${tile("style","🎨","Style")}${tile("items","🎒","Items")}${tile("goals","🎯","Goals",ready())}${tile("ranks","🏆","Ranks")}${tile("set","⚙️","Settings")}</div><small>⚡ ${fast().toFixed(1)}x · ⭐ ${S.rs||0} · 🔁 ${S.re}</small>`+extra()}
 function hubHTML(){
  if(view=="modes")return hub("🎮 Modes",big("daily",`📅 Daily level (best ${S.daily?.d==today()?S.daily.best:0})`,S.cur)+big("bot","🤖 Play a bot")+(S.guest?"<p><small>Make an account to play friends.</small></p>":big("vs","⚔️ Versus a friend"))+(S.cur?"<p><small>Finish your paused run to play Daily.</small></p>":""));
@@ -600,7 +611,52 @@ function sentLine(x){const who=x.to==="all"?"Everyone":(Array.isArray(people)&&p
 const sentHTML=()=>`<h2>📜 Sent history</h2>`+(sentList===null?"<p>Loading…</p>":typeof sentList=="string"?`<p>${sentList}</p>`:sentList.length?sentList.map(sentLine).join(""):"<p>Nothing sent yet.</p>")+`<p><button data-a="atab:msgs">Back</button></p>`;
 function loadSent(){sentList=null;view="ghist";menu();Promise.all([loadUsers().catch(()=>{}),Promise.resolve().then(()=>db.collection("gifts").get())]).then(([,q])=>{sentList=q.docs.map(d=>d.data()).filter(x=>x.at).sort((a,b)=>b.at-a.at).slice(0,100)}).catch(e=>{sentList="Couldn't load: "+clean(e.code||"you need internet")}).then(()=>{if(view=="ghist"&&!run)menu()})}
 
+// ===== 📖 Guide: what's next for you, and how to get things (no codes in here) =====
+let gtab="next",gpick="balls";
+const coins_=n=>n.toLocaleString("en-US")+" 🪙",pct=(a,b)=>Math.max(0,Math.min(100,Math.round(a/b*100)));
+const gcard=(title,right,fill,sub)=>`<div class="gc"><b>${title}</b><span class="gr">${right}</span>${fill==null?"":`<div class="gbar"><i style="width:${fill}%"></i></div>`}<small>${sub}</small></div>`;
+const nextBall=()=>SK.map((k,i)=>({i,n:k[0],c:k[2]})).filter(k=>k.c>0&&!S.own.includes(k.i)).sort((a,b)=>a.c-b.c)[0];
+function nextTip(){const best=S.run||0;
+ if(S.stage>=3)return "do the <b>👑 Ultra rebirth</b>";
+ if(special())return "beat the <b>🔥 special level</b>: 200 lines";
+ if(best>=need())return "<b>rebirth</b> now: Goals → Rebirth";
+ return `get <b>${need()} lines</b> in one run to rebirth (your best: ${best})`}
+function nextList(){const n=S.cur?.score||0,L=lv(n),wl=(Math.floor(n/30)+1)*30,w=WORLDS[wl/30%WORLDS.length],best=S.run||0,b=nextBall();
+ let h=gcard(`⬆️ Level ${L+1}`,`${L*10-n} lines`,pct(n%10,10),`${n?`You're on line ${n}.`:"Every 10 lines is a new level."}${L+1==3?" Yellow ramps and sliding gaps start here.":L+1==6?" Crumbling lines start here.":""}`);
+ h+=gcard(`${w[0].split(":")[0]} world`,`${wl-n} lines`,pct(n%30,30),`Starts at line ${wl}. ${w[3]<.7?"The ball gets slow and heavy.":w[3]<1?"The ball floats.":w[4]>1?"The lines move faster!":"Back to normal."}`);
+ h+=gcard("🔁 Rebirth",best>=need()?"Ready!":`${need()-best} to go`,pct(best,need()),best>=need()?"Go to Goals → Rebirth.":`Get ${need()} lines in one run. Your best since last time: ${best}. You win +0.1 speed and ⭐.`);
+ const goal=S.stage==2?3:2.5;
+ if(S.stage>=3)h+=gcard("👑 Ultra rebirth","Ready!",100,"Money goes up forever. Speed and coins start over.");
+ else{const more_=Math.max(0,goal-base());h+=gcard(S.stage==2?"🚀 Second special level":"🔥 Special level",special()?"Ready!":`${more_.toFixed(1)}x speed`,pct(base(),goal),special()?`Your next run is special. Get 200 lines. Tries left: ${S.tries}.`:`Opens at ${goal}x speed. You're at ${base().toFixed(1)}x. Rebirth or use a faster ball.`)}
+ h+=b?gcard(`⚪ Next ball: ${b.n}`,S.coins>=b.c?"Ready!":coins_(b.c-S.coins),pct(S.coins,b.c),S.coins>=b.c?"Buy it in Style → Ball skins.":`You have ${coins_(S.coins)} of ${coins_(b.c)}.`):gcard("⚪ Balls","All bought!",100,"Beat the bosses for the secret balls.");
+ return h}
+const HOWTO={coins:["🪙","Coins",()=>["🎮 <b>Play:</b> pass lines and grab ⭐ stars","🎁 <b>Free daily gift</b> on the Home Screen: 150 🪙 and a shield","📋 <b>Goals:</b> daily missions and badges","🕹️ <b>More games:</b> every point pays","🌍 <b>New Worlds:</b> island levels, delivery job and city rent"]],
+ balls:["⚪","Balls",()=>["🪙 <b>Buy:</b> Style → Ball skins<br><small>"+SK.filter(k=>k[2]>0).map(k=>k[0]+" "+k[2].toLocaleString("en-US")).join(" · ")+"</small>","🤖 <b>Beat a boss:</b> Modes → Play a bot<br><small>"+[[3,10],[4,11],[5,12],[6,13],[7,14]].map(([bt,i])=>BOTS[bt][0]+" → "+SK[i][0]).join("<br>")+"</small>","⚡ Better balls are faster."]],
+ trails:["✨","Trails",()=>["🪙 <b>Buy:</b> Style → Ball trails<br><small>"+TR.filter(t=>t[1]>0).map(t=>t[0]+" "+t[1].toLocaleString("en-US")).join(" · ")+"</small>","🏝️ <b>Island star shop:</b><br><small>Palms 15 ⭐ · Shells 30 ⭐</small>","🏙️ <b>Fireworks:</b> get 40 people in Slider City, then claim the goal"]],
+ themes:["🌈","Themes",()=>["🪙 <b>Buy:</b> Style → Themes<br><small>"+TH.filter(t=>t[1]>0).map(t=>t[0]+" "+t[1].toLocaleString("en-US")).join(" · ")+"</small>","🌃 <b>Neon look:</b> turn it on or off in Settings","🎵 <b>Music</b> is free: Style → Music"]],
+ shields:["🛡️","Shields",()=>["🪙 <b>Buy:</b> Items, 500 🪙","🎁 <b>Free daily gift</b> on the Home Screen","🏝️ <b>Island star shop:</b> 5 ⭐","<small>A shield saves you once. You can hold 3. Not in Daily or matches.</small>"]],
+ potions:["🧪","Potions",()=>["🔥 <b>Win a special level,</b> then buy in its shop: 1,000 🪙 each. The shop stays 10 minutes.","🏝️ <b>Island star shop:</b> 2x money potion, 8 ⭐","🎒 <b>Use</b> them in Items. Each lasts 10 minutes."]],
+ special:["🔥","Special",()=>["⚡ <b>Reach 2.5x speed</b> with rebirths and faster balls","🎯 <b>Get 200 lines.</b> You have 3 tries","🚀 A second one opens at <b>3x speed</b>","👑 After both: <b>Ultra rebirth</b>"]],
+ worlds:["🌍","Worlds",()=>["While playing, the world changes every 30 lines:","🌍 Earth → 🚀 Space (line 30) → 🌊 Underwater (60) → 🌋 Lava (90), then around again","🌍 <b>New Worlds</b> on the Home Screen has the 🏝️ Island and 🏙️ City"]],
+ rebirth:["🔁","Rebirth",()=>["🎯 Get <b>20 lines</b> in one run the first time. It goes up by 10 each time","👉 Then tap <b>Goals → Rebirth</b>","⚡ You win +0.1 speed and ⭐ score"]]};
+// the road from where you are now to Ultra rebirth
+function roadList(){const n=S.cur?.score||0,L=lv(n),wl=(Math.floor(n/30)+1)*30,stage=S.stage||1,best=S.run||0;
+ const node=(icon,title,sub,state="")=>`<div class="rn ${state}"><i>${icon}</i><div><b>${title}</b><br><small>${sub}</small></div></div>`;
+ let h=node("📍","You are here",`Line ${n} · Level ${L} · ${WORLDS[Math.floor((L-1)/3)%WORLDS.length][0].split(":")[0]}`,"here")+node("⬆️",`Level ${L+1} · line ${L*10}`,`${L*10-n} more lines`);
+ for(const q of [wl,wl+30]){const w=WORLDS[q/30%WORLDS.length];h+=node(w[0].split(" ")[0],`${w[0].split(":")[0].replace(/^\S+ /,"")} · line ${q}`,w[3]<.7?"Slow and heavy":w[3]<1?"Floaty":w[4]>1?"Faster!":"Back to normal")}
+ h+=node("🔁",`Rebirth · ${need()} in one run`,best>=need()?"Ready! Goals → Rebirth":`Your best since last time: ${best}. Gives +0.1 speed`);
+ h+=node("🔥","Special level · 2.5x speed",stage>1?"✅ Done":special()?"Ready! Get 200 lines":`You're at ${base().toFixed(1)}x. Get 200 lines, 3 tries`,stage>1?"done":special()?"":"lock");
+ h+=node("🚀","Second special level · 3x speed",stage>2?"✅ Done":stage==2&&special()?"Ready! Get 200 lines":"Same goal, faster",stage>2?"done":stage==2&&special()?"":"lock");
+ h+=node("👑","Ultra rebirth",stage>2?"Ready!":"After both special levels. Money goes up forever",stage>2?"":"lock");
+ return `<div class="road">${h}</div>`}
+function guideHTML(){const tab=(k,t)=>`<button data-a="gtab:${k}" class="${gtab==k?"on":""}">${t}</button>`;
+ const how=()=>`<div class="gc gnext">👉 <b>Next for you:</b> ${nextTip()}</div><div class="gtiles">${Object.entries(HOWTO).map(([k,[i,t]])=>`<button data-a="gpick:${k}" class="${gpick==k?"on":""}"><span>${i}</span>${t}</button>`).join("")}</div><div class="gc"><b>${HOWTO[gpick][0]} How to get ${HOWTO[gpick][1].toLowerCase()}</b>${HOWTO[gpick][2]().map(l=>`<p>${l}</p>`).join("")}</div>`;
+ return `<div class="gd"><h2>📖 Guide</h2><div class="gtabs">${tab("next","👉 What's next")}${tab("road","🗺️ Road map")}${tab("how","🎁 How to get")}</div>${gtab=="how"?how():gtab=="road"?roadList():nextList()}<p><button data-a="home">Back</button></p></div>`}
+
 function more(a){
+ if(a=="guide"){gtab="next";view="guide";menu();return true}
+ if(a.startsWith("gtab:")){gtab=["how","road"].includes(a.slice(5))?a.slice(5):"next";view="guide";menu();return true}
+ if(a.startsWith("gpick:")){if(Object.hasOwn(HOWTO,a.slice(6)))gpick=a.slice(6);menu();return true}
  if(a.startsWith("wsw:")||a.startsWith("agive:"))return worldsAdmin(a);
  if(worldsAct(a))return true;
  if(a=="inbox"){view="inbox";menu();return true}
@@ -803,7 +859,7 @@ function paint(){const box=$("wrap").getBoundingClientRect();if(Math.abs(box.wid
  if(S.tr&&TR[S.tr])drawTrail();if(preview)halo();ball();g.fillStyle="#fff8";g.beginPath();g.arc(x-6,y-6,5,0,Math.PI*2);g.fill();fxPaint();if(vs){scoreboard();if(vs.bot)botPaint(vs.bot)}}
 function loop(n){if(run){step(Math.min(.03,(n-last)/1000));last=n;paint()}requestAnimationFrame(loop)}
 const row=(a,b)=>`<div class="row"><span>${a}</span>${b}</div>`;
-function menu(){const m=$("menu");document.documentElement.classList.toggle("world",!!S.user&&WORLDV.includes(view));m.style.display="block";$("sl").style.display="none";$("pz").style.display="none";$("lo").style.display=S.user?"":"none";hud();
+function menu(){const m=$("menu");document.documentElement.classList.toggle("world",!!S.user&&WORLDV.includes(view));m.style.display="block";$("sl").style.display="none";$("pz").style.display="none";$("lo").style.display="none";m.classList.toggle("dark",!!S.user&&view=="guide");hud();
  if(!S.user){m.innerHTML=loginHTML()}
  else if(S.ask)m.innerHTML=`<h1>${S.high?"🏆 New high score!":"Run over"}</h1><p>${S.ask} lines, level ${lv(S.ask)}</p><input id="nm" maxlength="12" placeholder="Your name" aria-label="Your name"><p><button data-a="named">Save</button><button data-a="skip">Skip</button></p>`;
  else if(S.aa)m.innerHTML=arcEndHTML();
@@ -829,9 +885,10 @@ function menu(){const m=$("menu");document.documentElement.classList.toggle("wor
  else if(view=="send"&&S.adm){m.innerHTML=sendHTML();adminKeep()}
  else if(WORLDV.includes(view))m.innerHTML=worldsPage();
  else if(view=="inbox")m.innerHTML=inboxHTML();
+ else if(view=="guide")m.innerHTML=guideHTML();
  else if(view=="ghist"&&S.adm)m.innerHTML=sentHTML();
  else if(HUBS.includes(view))m.innerHTML=hubHTML();
- else m.innerHTML=homeHTML()}
+ else{m.innerHTML=homeHTML();$("lo").style.display=""}}
 $("pz").onclick=()=>pause();$("rskip").onclick=()=>endReplay();
 $("menu").onclick=e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const a=b.dataset.a;
  if(!navigator.onLine&&NEEDS_NET.test(a))return noNet();
@@ -847,6 +904,6 @@ async function cloud(){try{const at=S.t,db=await window.claude?.use("db"),u=awai
  const d=db.doc("data/users/"+await u.id()),s=await d.get();
  if(s.exists){const c=JSON.parse(s.data().json);const mix=(a,b)=>[0,1,2,3,4].map(i=>Math.max(a?.[i]||0,b?.[i]||0)).filter(v=>v);const best=mix(c.best,S.best);if(c.t>at&&!run)S=Object.assign(fresh(),c);S.best=best;if(S.base)S.base=mix(c.base||c.best,S.base);if(!run)menu()}doc=d}catch(e){}}
 addEventListener("resize",()=>{if(!run)size()});
-size();menu();autoGuest();cloud();news();if(!navigator.onLine)noNet();document.addEventListener("visibilitychange",async()=>{if(document.hidden||run)return;try{const t=await(await fetch("index.html",{cache:"no-store"})).text(),m=t.match(/id="ver">([^<]+)</);if(m&&m[1]!=="Update 40.1"&&!run)location.reload()}catch(e){}});try{navigator.serviceWorker?.register("sw.js").catch(()=>{})}catch(e){}requestAnimationFrame(loop);
+size();menu();autoGuest();cloud();news();if(!navigator.onLine)noNet();document.addEventListener("visibilitychange",async()=>{if(document.hidden||run)return;try{const t=await(await fetch("index.html",{cache:"no-store"})).text(),m=t.match(/id="ver">([^<]+)</);if(m&&m[1]!=="Update 40.2.1"&&!run)location.reload()}catch(e){}});try{navigator.serviceWorker?.register("sw.js").catch(()=>{})}catch(e){}requestAnimationFrame(loop);
 })();
 </script></body></html>
