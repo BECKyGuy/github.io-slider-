@@ -59,10 +59,10 @@ html #menu .gd button.on{background:#22f3ff;color:#07020f}
 .gnext{text-align:center;box-shadow:inset 0 0 0 2px #ff2bd6,0 0 10px #ff2bd6}.gr{float:right;color:#ffd633;font-weight:700}
 .gbar{height:10px;border-radius:6px;background:#ffffff22;margin:7px 0 5px;overflow:hidden}.gbar i{display:block;height:100%;background:linear-gradient(90deg,#22f3ff,#ff2bd6)}
 </style></head><body>
-<div id="replay"><h1 id="rtitle"></h1><canvas id="rcv" aria-label="Replay"></canvas><p>Slow motion replay</p><button id="rskip" type="button">Skip ⏭</button></div><div id="toast" role="status"><img src="slider-icon.png" alt=""><div><b>Slider<i>now</i></b><span></span></div></div><div id="hud"><span><button id="lo" type="button" style="display:none;padding:4px 8px;margin:-4px 6px -4px -6px;font-size:12px">↩ Login</button><span id="sc"></span></span><span><span id="co"></span> <button id="pz" style="display:none;padding:4px 12px;margin:-4px 0 -4px 6px" aria-label="Pause">⏸</button></span></div>
+<div id="replay"><h1 id="rtitle"></h1><canvas id="rcv" aria-label="Replay"></canvas><p>Slow motion replay</p><button id="rskip" type="button">Skip ⏭</button></div><div id="toast" role="status"><img src="slider-icon.png" alt=""><div><b>Slider<i>now</i></b><span></span></div></div><div id="hud"><span><button id="lo" type="button" style="display:none;padding:4px 8px;margin:-4px 6px -4px -6px;font-size:12px">↩ Login</button><span id="sc"></span></span><span style="white-space:nowrap;flex:none;padding-left:6px"><span id="co"></span> <button id="pz" style="display:none;padding:4px 12px;margin:-4px 0 -4px 6px" aria-label="Pause">⏸</button><button id="qz" type="button" style="display:none;padding:4px 10px;margin:-4px 0 -4px 6px;background:#ff3b30;color:#fff" aria-label="Quit game">✖</button></span></div>
 <div id="wrap"><canvas id="cv"></canvas><div id="menu"></div></div>
 <input id="sl" type="range" min="0" max="1000" value="500" aria-label="Move ball">
-<div id="ver">Update 40.2.1</div>
+<div id="ver">Update 40.2.2</div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" crossorigin="anonymous"></script>
@@ -120,15 +120,17 @@ const CODES={"b-is-best":["White ball unlocked!",()=>{if(!S.own.includes(5))S.ow
 let forgot=false;
 let vs=null,codes={},invite=null,unsubIn=null,unsubM=null,board=null,vmsg="",mine=true;
 const clean=t=>String(t??"").replace(/[<>&"]/g,""),low=t=>String(t).trim().toLowerCase().replace(/\//g,"");
-const NEWS=[["📖 New Guide",["👉 See what is next for you","🗺️ Follow your road map","🎁 Tap a picture to see how to get things","↩️ The Login button is only on the Home Screen"]],["🌍 New Worlds",["🏝️ Island Adventure: 6 islands, 30 levels and bosses","⭐ Earn stars and spend them in the star shop","🏙️ Slider City: build a town that earns coins","🚚 Do delivery jobs and 👀 visit other towns","✨ 3 new trails to earn"]],["📨 Also",["📨 Your messages are saved in Settings"]]];
+const NEWS=[["📖 New Guide",["✖ Quit button next to pause","👉 See what is next for you","🗺️ Follow your road map","🎁 Tap a picture to see how to get things","↩️ The Login button is only on the Home Screen"]],["🌍 New Worlds",["🏝️ Island Adventure: 6 islands, 30 levels and bosses","⭐ Earn stars and spend them in the star shop","🏙️ Slider City: build a town that earns coins","🚚 Do delivery jobs and 👀 visit other towns","✨ 3 new trails to earn"]],["📨 Also",["📨 Your messages are saved in Settings"]]];
 const pop=document.createElement("div");pop.style.cssText="position:fixed;inset:0;display:none;background:#000b;z-index:9;align-items:center;justify-content:center;text-align:center;padding:20px";document.body.appendChild(pop);
 const show=h=>{pop.innerHTML=`<div style="background:var(--bg);border:2px solid var(--ln);border-radius:18px;padding:18px;width:100%;max-height:100%;overflow:auto">${h}</div>`;pop.style.display="flex"};
 const hide=()=>{pop.style.display="none";pop.innerHTML=""};
 let toastT=0,hadOn=[];
 const toast=(t,ms=4000)=>{const e=$("toast");e.querySelector("span").textContent=t;e.style.display="none";void e.offsetWidth;e.style.display="flex";clearTimeout(toastT);toastT=setTimeout(()=>e.style.display="none",ms)};
-function news(){let seen;try{seen=localStorage.getItem("slider-seen")}catch(e){}if(seen!=="40.2.1")show(`<h2>✨ What's new in Update 40.2.1</h2>${NEWS.map(([h,l])=>`<h3 style="margin:12px 0 2px">${h}</h3>${l.map(n=>`<p style="margin:5px 0;font-size:14px">${n}</p>`).join("")}`).join("")}<button data-p="ok" style="position:sticky;bottom:0;width:100%;margin:10px 0 0">Got it</button>`)}
+function news(){let seen;try{seen=localStorage.getItem("slider-seen")}catch(e){}if(seen!=="40.2.2")show(`<h2>✨ What's new in Update 40.2.2</h2>${NEWS.map(([h,l])=>`<h3 style="margin:12px 0 2px">${h}</h3>${l.map(n=>`<p style="margin:5px 0;font-size:14px">${n}</p>`).join("")}`).join("")}<button data-p="ok" style="position:sticky;bottom:0;width:100%;margin:10px 0 0">Got it</button>`)}
 pop.onclick=async e=>{const p=e.target.dataset.p;if(!p)return;hide();
- if(p=="ok"){try{localStorage.setItem("slider-seen","40.2.1")}catch(x){}}
+ if(p=="stay"){asking=false;last=performance.now();return}
+ if(p=="quit"){asking=false;return quitGame()}
+ if(p=="ok"){try{localStorage.setItem("slider-seen","40.2.2")}catch(x){}}
  if(p=="no"&&invite){db.collection("matches").doc(invite).update({status:"no"}).catch(()=>{});delete codes[invite];invite=null}};
 const post=()=>{if(db&&S.uid&&S.best[0])db.collection("scores").doc(S.uid).set({name:S.user,lines:S.best[0]},{merge:true}).catch(()=>{})};
 async function claim(){const d=db.collection("names").doc(low(S.user));const n=await d.get();if(!n.exists){await d.set({uid:S.uid});mine=true}else mine=n.data().uid===S.uid}
@@ -270,7 +272,7 @@ let arc=null,held=null,last_=null;
 const arcBest=k=>(S.ar||{})[k]||0,heldMine=()=>held&&held.u===(S.uid||S.user);
 const postArc=()=>{if(!db||!S.uid)return;// never lower the main score: send lines only if known, and start at 0 only for a brand new entry
  const d={name:S.user};if(S.best[0])d.lines=S.best[0];for(const k in GAMES)if(arcBest(k))d["a_"+k]=arcBest(k);const doc=db.collection("scores").doc(S.uid);doc.set(d,{merge:true}).catch(()=>{if(d.lines===undefined)doc.set({...d,lines:0},{merge:true}).catch(()=>{})})};
-function arcShow(){document.documentElement.classList.remove("world");size();$("menu").style.display="none";$("sl").style.display="";hide();$("lo").style.display="none";$("pz").style.display="";arc.wait=1.2;run=true;last=performance.now();hud()}
+function arcShow(){document.documentElement.classList.remove("world");size();$("menu").style.display="none";$("sl").style.display="";hide();$("lo").style.display="none";$("pz").style.display=$("qz").style.display="";arc.wait=1.2;run=true;last=performance.now();hud()}
 function arcStart(k){held=null;const to=18+$("sl").value/1000*(W-36);arc={k,old:arcBest(k),u:S.uid||S.user,n:0,t:0,items:[],lives:3,coins:0,gold:null,gt:5+Math.random()*5,flash:0,px:to,bx:W/2,by:H*.3,vx:(Math.random()<.5?-1:1)*150,vy:230};arcShow()}
 // called on pause too, so closing the app never loses a score
 const arcKeep=a=>{if(a.n>arcBest(a.k)){S.ar={...S.ar,[a.k]:a.n};save();postArc()}};
@@ -783,7 +785,7 @@ setInterval(()=>{if(run&&!arc){for(const k of hadOn)if(!on(k))toast(ITEMS[k][0]+
 setInterval(()=>{if(!run&&!S.ask&&S.user){if(S.shop&&Date.now()>S.shop.until){S.shop=null;menu()}else if((view=="home"||view=="shop"||view=="items")&&(S.shop||Object.keys(ITEMS).some(on)))menu()}},1000);
 function theme(l){const h=preview?(185+(l-1)*125)%360:(270+(l-1)*55)%360,st=document.documentElement.style,sp=!arc&&((run||S.cur)?S.sp:special());line=sp?preview?"#ff3b5c":"#ff6b6b":`hsl(${h} 100% ${preview?60:80}%)`;const t=!sp&&TH[S.th||0],w=!sp&&WORLDS[Math.floor((l-1)/3)%WORLDS.length];if(t&&t[2])line=t[3];else if(w&&w[2])line=w[2];st.setProperty("--bg",sp?"#3a0008":t&&t[2]||w&&w[1]||(preview?`hsl(${(h+80)%360} 70% 4%)`:`hsl(${h} 65% 17%)`));st.setProperty("--ln",line)}
 function hud(){if(arc&&run){arcHud();$("co").textContent="";return}theme(lv(score));$("sc").textContent="Level "+lv(score)+" · Lines "+score+" · ⚡"+fast().toFixed(1)+"x · ⭐"+(S.rs||0);$("co").textContent="🪙 "+S.coins}
-function start(){endReplay();film=[];filmT=0;size();$("menu").style.display="none";$("sl").style.display="";hide();$("lo").style.display="none";$("pz").style.display="";if(!S.cur||!S.base)S.base=[...S.best];if(!S.cur)S.sp=!S.dr&&special();trail=[];score=S.cur?.score||0;earned=S.cur?.earned||0;x=$("sl").value/1000*W;y=H*.25;lines=[];for(let i=0;i<6;i++)lines.push(newLine(H*.55+i*130));if(S.cur?.lines){({x,y,lines}=S.cur)}run=true;last=performance.now();fxReset();hud();hadOn=Object.keys(ITEMS).filter(on);if(hadOn.length)toast(hadOn.map(k=>ITEMS[k][0]+" "+mins(S.boost[k])+" left").join(" · "))}
+function start(){endReplay();film=[];filmT=0;size();$("menu").style.display="none";$("sl").style.display="";hide();$("lo").style.display="none";$("pz").style.display=$("qz").style.display="";if(!S.cur||!S.base)S.base=[...S.best];if(!S.cur)S.sp=!S.dr&&special();trail=[];score=S.cur?.score||0;earned=S.cur?.earned||0;x=$("sl").value/1000*W;y=H*.25;lines=[];for(let i=0;i<6;i++)lines.push(newLine(H*.55+i*130));if(S.cur?.lines){({x,y,lines}=S.cur)}run=true;last=performance.now();fxReset();hud();hadOn=Object.keys(ITEMS).filter(on);if(hadOn.length)toast(hadOn.map(k=>ITEMS[k][0]+" "+mins(S.boost[k])+" left").join(" · "))}
 const rank=()=>{if(score&&!S.dr)S.best=[...(S.base||S.best),score].sort((a,b)=>b-a).slice(0,5)};
 function keep(){if(arc)return;rank();if(!vs)S.cur={score,earned,x,y,lines};S.t=Date.now();try{localStorage.setItem("slider",JSON.stringify(S))}catch(e){}}
 function pause(){if(!run)return;if(arc&&(arc.k=="isle"||arc.k=="job")){run=false;wheld=arc;arc=null;view="ipause";return menu()}if(arc){run=false;arcKeep(arc);held=arc;arc=null;last_=null;view="arcade";return menu()}if(vs?.bot){run=false;vs=null;S.dr=false;delete S.cur;delete S.base;save();view="bot";return menu()}if(vs){vs.forfeit=true;return over()}run=false;keep();save();view="home";menu()}
@@ -857,9 +859,9 @@ function paint(){const box=$("wrap").getBoundingClientRect();if(Math.abs(box.wid
  for(const l of lines){const G=Math.max(31,40-lv(score));g.fillStyle=l.au?"#ffd24a":l.cr?"#c98a4b":line;if(!l.gone){if(preview){tube(0,l.y,l.h-G);tube(l.h+G,l.y,W-l.h-G)}else{g.fillRect(0,l.y,l.h-G,10);g.fillRect(l.h+G,l.y,W-l.h-G,10)}if(l.cr){g.fillStyle=`rgba(0,0,0,${.45+(l.t||0)*.7})`;for(let q=12;q<W;q+=26)if(Math.abs(q-l.h)>G+4)g.fillRect(q,l.y,4,10)}}g.fillStyle=line;const hs=(S.base||S.best)[0];if(!vs&&!S.dr&&hs&&l.n===hs-1&&!l.gone){for(let q=0,i=0;q<W;q+=8,i++){if(Math.abs(q+4-l.h)<G)continue;for(let k=0;k<2;k++){g.fillStyle=(i+k)%2?"#000":"#fff";const a=Math.max(q,q<l.h?0:l.h+G),e=Math.min(q+8,q<l.h?l.h-G:W);if(e>a)g.fillRect(a,l.y-3+k*8,e-a,8)}}g.fillStyle="#fff";g.font="bold 13px system-ui";g.textAlign="left";g.fillText("🏁 BEST "+hs,8,l.y-9);g.fillStyle=line}if(l.st!=null){g.font="20px system-ui";g.textAlign="center";g.fillText("⭐",l.st,l.y-9)}if(l.r){g.save();g.strokeStyle="#ffd24a";g.lineWidth=7;g.beginPath();g.moveTo(l.r.x,l.y-(l.r.d>0?70:40));g.lineTo(l.r.x+70,l.y-(l.r.d>0?40:70));g.stroke();g.restore()}}
  if(S.sp){g.fillStyle="#fff";g.font="bold 22px system-ui";g.textAlign="center";g.fillText(`🔥 SPECIAL ${score}/200 · try ${4-S.tries}/3`,W/2,30)}
  if(S.tr&&TR[S.tr])drawTrail();if(preview)halo();ball();g.fillStyle="#fff8";g.beginPath();g.arc(x-6,y-6,5,0,Math.PI*2);g.fill();fxPaint();if(vs){scoreboard();if(vs.bot)botPaint(vs.bot)}}
-function loop(n){if(run){step(Math.min(.03,(n-last)/1000));last=n;paint()}requestAnimationFrame(loop)}
+function loop(n){if(run){if(!asking||vs&&!vs.bot)step(Math.min(.03,(n-last)/1000));last=n;paint()}requestAnimationFrame(loop)}
 const row=(a,b)=>`<div class="row"><span>${a}</span>${b}</div>`;
-function menu(){const m=$("menu");document.documentElement.classList.toggle("world",!!S.user&&WORLDV.includes(view));m.style.display="block";$("sl").style.display="none";$("pz").style.display="none";$("lo").style.display="none";m.classList.toggle("dark",!!S.user&&view=="guide");hud();
+function menu(){const m=$("menu");document.documentElement.classList.toggle("world",!!S.user&&WORLDV.includes(view));m.style.display="block";$("sl").style.display="none";$("pz").style.display=$("qz").style.display="none";if(asking){asking=false;hide()}$("lo").style.display="none";m.classList.toggle("dark",!!S.user&&view=="guide");hud();
  if(!S.user){m.innerHTML=loginHTML()}
  else if(S.ask)m.innerHTML=`<h1>${S.high?"🏆 New high score!":"Run over"}</h1><p>${S.ask} lines, level ${lv(S.ask)}</p><input id="nm" maxlength="12" placeholder="Your name" aria-label="Your name"><p><button data-a="named">Save</button><button data-a="skip">Skip</button></p>`;
  else if(S.aa)m.innerHTML=arcEndHTML();
@@ -889,7 +891,13 @@ function menu(){const m=$("menu");document.documentElement.classList.toggle("wor
  else if(view=="ghist"&&S.adm)m.innerHTML=sentHTML();
  else if(HUBS.includes(view))m.innerHTML=hubHTML();
  else{m.innerHTML=homeHTML();$("lo").style.display=""}}
-$("pz").onclick=()=>pause();$("rskip").onclick=()=>endReplay();
+$("pz").onclick=()=>pause();
+// ✖ quit any game. It asks first, and the game holds still while it asks (a friend match can't be held)
+let asking=false;
+function askQuit(){if(!run||asking)return;asking=true;const note=arc?arc.k=="isle"?"This level won't count.":arc.k=="job"?"You won't be paid for this job.":"Your score so far is kept.":vs?vs.bot?"This bot match won't count.":"You'll lose the match.":S.sp?"It uses one of your special level tries.":S.dr?"Your Daily score so far is kept.":"This run ends. Your score so far is kept.";
+ show(`<h2>Quit game?</h2><p>${note}</p><button data-p="stay">▶ Keep playing</button> <button data-p="quit" style="background:#ff3b30;color:#fff">✖ Quit</button>`)}
+function quitGame(){if(!run)return;if(arc){if(arc.k!="isle"&&arc.k!="job")return arcOver();view=arc.k=="isle"?"island":"city";run=false;arc=null;return menu()}if(vs)return pause();over()}
+$("qz").onclick=()=>askQuit();$("rskip").onclick=()=>endReplay();
 $("menu").onclick=e=>{const b=e.target.closest("[data-a]");if(!b||b.disabled)return;const a=b.dataset.a;
  if(!navigator.onLine&&NEEDS_NET.test(a))return noNet();
  if(more(a)||act(a))return;
@@ -904,6 +912,6 @@ async function cloud(){try{const at=S.t,db=await window.claude?.use("db"),u=awai
  const d=db.doc("data/users/"+await u.id()),s=await d.get();
  if(s.exists){const c=JSON.parse(s.data().json);const mix=(a,b)=>[0,1,2,3,4].map(i=>Math.max(a?.[i]||0,b?.[i]||0)).filter(v=>v);const best=mix(c.best,S.best);if(c.t>at&&!run)S=Object.assign(fresh(),c);S.best=best;if(S.base)S.base=mix(c.base||c.best,S.base);if(!run)menu()}doc=d}catch(e){}}
 addEventListener("resize",()=>{if(!run)size()});
-size();menu();autoGuest();cloud();news();if(!navigator.onLine)noNet();document.addEventListener("visibilitychange",async()=>{if(document.hidden||run)return;try{const t=await(await fetch("index.html",{cache:"no-store"})).text(),m=t.match(/id="ver">([^<]+)</);if(m&&m[1]!=="Update 40.2.1"&&!run)location.reload()}catch(e){}});try{navigator.serviceWorker?.register("sw.js").catch(()=>{})}catch(e){}requestAnimationFrame(loop);
+size();menu();autoGuest();cloud();news();if(!navigator.onLine)noNet();document.addEventListener("visibilitychange",async()=>{if(document.hidden||run)return;try{const t=await(await fetch("index.html",{cache:"no-store"})).text(),m=t.match(/id="ver">([^<]+)</);if(m&&m[1]!=="Update 40.2.2"&&!run)location.reload()}catch(e){}});try{navigator.serviceWorker?.register("sw.js").catch(()=>{})}catch(e){}requestAnimationFrame(loop);
 })();
 </script></body></html>
