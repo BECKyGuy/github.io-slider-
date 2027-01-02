@@ -61,11 +61,14 @@ html #menu .gd button.on{background:#22f3ff;color:#07020f}
 #sq{font:inherit;font-size:18px;padding:11px;border-radius:12px;border:0;width:88%;user-select:text;-webkit-user-select:text}
 html.neon #menu #sq{background:#0d0520;color:#fff;box-shadow:inset 0 0 0 2px var(--ln),0 0 7px var(--ln)}
 .song{gap:8px;padding:6px 8px;text-align:left}.song img{width:46px;height:46px;border-radius:8px;flex:none}.song div{flex:1;min-width:0;overflow-wrap:anywhere}.song b,.song small{display:block}.song small{opacity:.75}.song a{color:#7fd8ff;font-size:12px}.song button{margin:0;padding:10px 12px;flex:none}
+#menu .topback{position:sticky;top:18px;z-index:5;height:0;margin:0;text-align:left}
+#menu .topback button{margin:0;padding:7px 14px;font-size:15px;transform:translateY(8px)}
+#menu .topback+h2{padding:0 84px}
 </style></head><body>
 <div id="replay"><h1 id="rtitle"></h1><canvas id="rcv" aria-label="Replay"></canvas><p>Slow motion replay</p><button id="rskip" type="button">Skip ⏭</button></div><div id="toast" role="status"><img src="slider-icon.png" alt=""><div><b>Slider<i>now</i></b><span></span></div></div><div id="hud"><span><button id="lo" type="button" style="display:none;padding:4px 8px;margin:-4px 6px -4px -6px;font-size:12px">↩ Login</button><span id="sc"></span></span><span style="white-space:nowrap;flex:none;padding-left:6px"><span id="co"></span> <button id="pz" style="display:none;padding:4px 12px;margin:-4px 0 -4px 6px" aria-label="Pause">⏸</button><button id="qz" type="button" style="display:none;padding:4px 10px;margin:-4px 0 -4px 6px;background:#ff3b30;color:#fff" aria-label="Quit game">✖</button></span></div>
 <div id="wrap"><canvas id="cv"></canvas><div id="menu"></div></div>
 <input id="sl" type="range" min="0" max="1000" value="500" aria-label="Move ball">
-<div id="ver">Update 41.0.1</div>
+<div id="ver">Update 41.0.2</div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" crossorigin="anonymous"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js" crossorigin="anonymous"></script>
@@ -129,11 +132,11 @@ const show=h=>{pop.innerHTML=`<div style="background:var(--bg);border:2px solid 
 const hide=()=>{pop.style.display="none";pop.innerHTML=""};
 let toastT=0,hadOn=[];
 const toast=(t,ms=4000)=>{const e=$("toast");e.querySelector("span").textContent=t;e.style.display="none";void e.offsetWidth;e.style.display="flex";clearTimeout(toastT);toastT=setTimeout(()=>e.style.display="none",ms)};
-function news(){let seen;try{seen=localStorage.getItem("slider-seen")}catch(e){}if(seen!=="41.0.1")show(`<h2>✨ What's new in Update 41.0.1</h2>${NEWS.map(([h,l])=>`<h3 style="margin:12px 0 2px">${h}</h3>${l.map(n=>`<p style="margin:5px 0;font-size:14px">${n}</p>`).join("")}`).join("")}<button data-p="ok" style="position:sticky;bottom:0;width:100%;margin:10px 0 0">Got it</button>`)}
+function news(){let seen;try{seen=localStorage.getItem("slider-seen")}catch(e){}if(seen!=="41.0.2")show(`<h2>✨ What's new in Update 41.0.2</h2>${NEWS.map(([h,l])=>`<h3 style="margin:12px 0 2px">${h}</h3>${l.map(n=>`<p style="margin:5px 0;font-size:14px">${n}</p>`).join("")}`).join("")}<button data-p="ok" style="position:sticky;bottom:0;width:100%;margin:10px 0 0">Got it</button>`)}
 pop.onclick=async e=>{const p=e.target.dataset.p;if(!p)return;hide();
  if(p=="stay"){asking=false;last=performance.now();return}
  if(p=="quit"){asking=false;return quitGame()}
- if(p=="ok"){try{localStorage.setItem("slider-seen","41.0.1")}catch(x){}}
+ if(p=="ok"){try{localStorage.setItem("slider-seen","41.0.2")}catch(x){}}
  if(p=="no"&&invite){db.collection("matches").doc(invite).update({status:"no"}).catch(()=>{});delete codes[invite];invite=null}};
 const post=()=>{if(db&&S.uid&&S.best[0])db.collection("scores").doc(S.uid).set({name:S.user,lines:S.best[0]},{merge:true}).catch(()=>{})};
 async function claim(){const d=db.collection("names").doc(low(S.user));const n=await d.get();if(!n.exists){await d.set({uid:S.uid});mine=true}else mine=n.data().uid===S.uid}
@@ -901,6 +904,9 @@ function paint(){const box=$("wrap").getBoundingClientRect();if(Math.abs(box.wid
  if(S.tr&&TR[S.tr])drawTrail();if(preview)halo();ball();g.fillStyle="#fff8";g.beginPath();g.arc(x-6,y-6,5,0,Math.PI*2);g.fill();fxPaint();if(vs){scoreboard();if(vs.bot)botPaint(vs.bot)}}
 function loop(n){if(run){if(!asking||vs&&!vs.bot)step(Math.min(.03,(n-last)/1000));last=n;paint()}requestAnimationFrame(loop)}
 const row=(a,b)=>`<div class="row"><span>${a}</span>${b}</div>`;
+// a second Back button at the top of every screen that has one at the bottom. It stays put while you scroll
+new MutationObserver(()=>{const m=$("menu");if(m.querySelector(".topback"))return;const b=[...m.querySelectorAll("button[data-a]")].find(x=>x.textContent=="Back");if(!b)return;
+ const d=document.createElement("div"),t=document.createElement("button");d.className="topback";t.type="button";t.dataset.a=b.dataset.a;t.textContent="← Back";d.appendChild(t);m.prepend(d)}).observe($("menu"),{childList:true});
 function menu(){const m=$("menu");document.documentElement.classList.toggle("world",!!S.user&&WORLDV.includes(view));m.style.display="block";$("sl").style.display="none";$("pz").style.display=$("qz").style.display="none";if(asking){asking=false;hide()}$("lo").style.display="none";m.classList.toggle("dark",!!S.user&&view=="guide");hud();
  if(!S.user){m.innerHTML=loginHTML()}
  else if(S.ask)m.innerHTML=`<h1>${S.high?"🏆 New high score!":"Run over"}</h1><p>${S.ask} lines, level ${lv(S.ask)}</p><input id="nm" maxlength="12" placeholder="Your name" aria-label="Your name"><p><button data-a="named">Save</button><button data-a="skip">Skip</button></p>`;
@@ -953,6 +959,6 @@ async function cloud(){try{const at=S.t,db=await window.claude?.use("db"),u=awai
  const d=db.doc("data/users/"+await u.id()),s=await d.get();
  if(s.exists){const c=JSON.parse(s.data().json);const mix=(a,b)=>[0,1,2,3,4].map(i=>Math.max(a?.[i]||0,b?.[i]||0)).filter(v=>v);const best=mix(c.best,S.best);if(c.t>at&&!run)S=Object.assign(fresh(),c);S.best=best;if(S.base)S.base=mix(c.base||c.best,S.base);if(!run)menu()}doc=d}catch(e){}}
 addEventListener("resize",()=>{if(!run)size()});
-size();menu();autoGuest();cloud();news();if(!navigator.onLine)noNet();document.addEventListener("visibilitychange",async()=>{if(document.hidden||run)return;try{const t=await(await fetch("index.html",{cache:"no-store"})).text(),m=t.match(/id="ver">([^<]+)</);if(m&&m[1]!=="Update 41.0.1"&&!run)location.reload()}catch(e){}});try{navigator.serviceWorker?.register("sw.js").catch(()=>{})}catch(e){}requestAnimationFrame(loop);
+size();menu();autoGuest();cloud();news();if(!navigator.onLine)noNet();document.addEventListener("visibilitychange",async()=>{if(document.hidden||run)return;try{const t=await(await fetch("index.html",{cache:"no-store"})).text(),m=t.match(/id="ver">([^<]+)</);if(m&&m[1]!=="Update 41.0.2"&&!run)location.reload()}catch(e){}});try{navigator.serviceWorker?.register("sw.js").catch(()=>{})}catch(e){}requestAnimationFrame(loop);
 })();
 </script></body></html>
